@@ -1,10 +1,215 @@
 page {
-  background: #f4f7fa;
-  color: #172b3a;
+  --h5-primary: #16765f;
+  --h5-primary-soft: #eaf5ee;
+  --h5-background: #f3f6f2;
+  --h5-surface: #ffffff;
+  --h5-text: #233d31;
+  --h5-muted: #63786d;
+  --h5-line: #e3ebe3;
+  --h5-danger: #be514e;
+  --h5-warning: #976522;
+  --h5-info: #487c98;
+  --h5-radius: 36rpx;
+  --h5-radius-small: 24rpx;
+  --td-brand-color: #16765f;
+  background: var(--h5-background);
+  color: var(--h5-text);
   font-size: 28rpx;
-  --td-brand-color: #005bb8;
+  line-height: 1.5;
+  box-sizing: border-box;
 }
-.screen { padding: 40rpx 32rpx; }
-.heading { font-size: 44rpx; font-weight: 700; line-height: 1.3; }
-.description { color: #546778; line-height: 1.65; }
-.panel { background: #fff; border-radius: 24rpx; overflow: hidden; }
+
+view,
+text,
+button,
+input,
+image {
+  box-sizing: border-box;
+}
+
+.screen {
+  padding: 40rpx 32rpx;
+}
+
+.description {
+  color: var(--h5-muted);
+  line-height: 1.65;
+}
+
+/* H5-aligned page shell */
+.mp-page {
+  min-height: 100vh;
+  padding: 28rpx 28rpx calc(40rpx + env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 95% 0, #e3eee1, transparent 35%), var(--h5-background);
+}
+
+/* Shared card container */
+.mp-card {
+  margin-bottom: 32rpx;
+  background: var(--h5-surface);
+  border: 2rpx solid var(--h5-line);
+  border-radius: var(--h5-radius);
+  box-shadow: 0 8rpx 40rpx rgba(24, 60, 44, 0.03);
+  overflow: hidden;
+}
+
+.mp-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 32rpx 36rpx 0;
+}
+
+.mp-card-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--h5-text);
+  letter-spacing: 0.02em;
+}
+
+.mp-card-extra {
+  flex: none;
+  font-size: 24rpx;
+  color: var(--h5-muted);
+  padding: 8rpx 0;
+}
+
+.mp-card-body {
+  padding: 28rpx 36rpx 36rpx;
+}
+
+.mp-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: 8rpx 4rpx 24rpx;
+}
+
+.mp-section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--h5-text);
+  letter-spacing: 0.02em;
+}
+
+.mp-section-extra {
+  font-size: 24rpx;
+  color: #718d86;
+}
+
+/* Shared company identity block */
+.mp-company {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  min-width: 0;
+}
+
+.mp-company-mark {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 24rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #ffffff;
+  border: 2rpx solid #d7e7d3;
+  color: var(--h5-primary);
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.mp-company-mark-img {
+  width: 100%;
+  height: 100%;
+}
+
+.mp-company-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mp-company-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--h5-text);
+}
+
+.mp-company-meta {
+  display: block;
+  margin-top: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 24rpx;
+  color: var(--h5-muted);
+}
+
+/* Shared feedback states */
+.mp-loading-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx 0;
+}
+
+.mp-empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36rpx 24rpx;
+  gap: 12rpx;
+}
+
+.mp-empty-title {
+  font-size: 28rpx;
+  color: var(--h5-muted);
+  font-weight: 500;
+}
+
+.mp-empty-desc {
+  font-size: 24rpx;
+  color: #85998f;
+  line-height: 1.6;
+}
+
+.mp-retry-btn {
+  margin-top: 12rpx;
+  padding: 12rpx 32rpx;
+  border-radius: 20rpx;
+  border: 2rpx solid var(--h5-primary);
+  color: var(--h5-primary);
+  font-size: 26rpx;
+  background: transparent;
+}
+
+.mp-notice-warning {
+  padding: 18rpx 24rpx;
+  margin-bottom: 24rpx;
+  border-radius: 20rpx;
+  background: #fff4e2;
+  color: #946020;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.mp-chevron {
+  flex: none;
+  color: #95a99a;
+  font-size: 36rpx;
+  line-height: 1;
+}
+
+.mp-tap-active {
+  opacity: 0.72;
+}

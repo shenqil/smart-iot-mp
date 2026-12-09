@@ -1,17 +1,286 @@
-<view wx:if="{{authorized}}" class="screen">
-  <view class="heading">智能物联网</view>
-  <view class="panel workspace">
-    <view class="workspace-icon"><t-icon name="dashboard" size="44rpx" /></view>
-    <view class="workspace-title">业务工作台</view>
-    <view class="description">查看设备、告警、天地图和视频监控。</view>
-    <view class="workspace-link">
-      <t-button theme="primary" size="large" block bind:tap="openWorkspace">打开工作台</t-button>
+<view wx:if="{{authorized}}" class="mp-page home-page">
+  <!-- 首屏加载中 -->
+  <view wx:if="{{bootLoading}}" class="home-boot-state">
+    <t-loading theme="circular" size="48rpx" text="正在加载企业数据..." layout="vertical" />
+  </view>
+
+  <!-- 首屏异常 -->
+  <view wx:elif="{{bootError}}" class="mp-card">
+    <view class="mp-card-body">
+      <view class="mp-empty-box">
+        <t-icon name="error-circle" size="72rpx" color="#be514e" />
+        <view class="mp-empty-title">暂时无法加载</view>
+        <view class="mp-empty-desc">{{bootError}}</view>
+        <view class="mp-retry-btn" hover-class="mp-tap-active" bindtap="retryAll">重新加载</view>
+      </view>
     </view>
   </view>
-  <view class="shortcuts">
-    <button size="mini" data-target="devices" bindtap="openSection">设备</button>
-    <button size="mini" data-target="alarms" bindtap="openSection">告警</button>
-    <button size="mini" data-target="map" bindtap="openSection">天地图</button>
-    <button size="mini" data-target="operations" bindtap="openSection">运维</button>
+
+  <!-- 尚未加入任何可用企业 -->
+  <view wx:elif="{{noCompany}}" class="mp-card">
+    <view class="mp-card-body">
+      <view class="mp-empty-box">
+        <t-icon name="city-15" size="76rpx" color="#85998f" />
+        <view class="mp-empty-title">暂无可进入的企业</view>
+        <view class="mp-empty-desc">请联系企业管理员为您分配企业权限，或在「我的」中查看账号状态</view>
+        <view class="home-empty-actions">
+          <view class="mp-retry-btn" hover-class="mp-tap-active" bindtap="retryAll">刷新</view>
+          <view class="mp-retry-btn home-primary-outline" hover-class="mp-tap-active" bindtap="goProfile">前往我的</view>
+        </view>
+      </view>
+    </view>
   </view>
+
+  <!-- 主内容区 -->
+  <block wx:else>
+    <!-- 1. 企业运行概况 -->
+    <view class="mp-card home-overview">
+      <view class="mp-card-header">
+        <text class="home-overview-title">企业运行概况</text>
+        <text class="mp-card-extra" hover-class="mp-tap-active" bindtap="openCompanyInfo">企业资料 ›</text>
+      </view>
+      <view class="mp-card-body">
+        <view class="mp-company" hover-class="mp-tap-active" bindtap="openCompanyInfo">
+          <view class="mp-company-mark">
+            <image
+              wx:if="{{company.logo}}"
+              class="mp-company-mark-img"
+              src="{{company.logo}}"
+              mode="aspectFill"
+            />
+            <text wx:else>{{company.initial}}</text>
+          </view>
+          <view class="mp-company-info">
+            <text class="mp-company-name">{{company.name}}</text>
+            <text class="mp-company-meta">{{company.meta}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{summaryLoading && !hasSummary}}" class="mp-loading-box">
+          <t-loading theme="circular" size="40rpx" text="加载统计中..." />
+        </view>
+
+        <view wx:elif="{{summaryError && !hasSummary}}" class="mp-empty-box">
+          <view class="mp-empty-title">暂时无法加载</view>
+          <view class="mp-empty-desc">{{summaryError}}</view>
+          <view class="mp-retry-btn" hover-class="mp-tap-active" bindtap="retrySummary">重新加载</view>
+        </view>
+
+        <block wx:elif="{{hasSummary}}">
+          <view wx:if="{{summaryStale}}" class="mp-notice-warning">刷新失败，显示上次数据</view>
+
+          <view class="home-metrics">
+            <view class="home-metric-item" hover-class="mp-tap-active" bindtap="openSites">
+              <text class="home-metric-value">{{siteCount}}</text>
+              <text class="home-metric-label">园区</text>
+            </view>
+            <view class="home-metric-item" hover-class="mp-tap-active" bindtap="openDevices">
+              <text class="home-metric-value">{{deviceCount}}</text>
+              <text class="home-metric-label">设备</text>
+            </view>
+          </view>
+
+          <view class="home-alarm-strip" hover-class="mp-tap-active" bindtap="openAlarms">
+            <text class="home-alarm-strip-label">待处理告警</text>
+            <text class="home-alarm-strip-value">{{alarmCountText}} ›</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 2. 设备类型分布 -->
+    <view class="mp-card">
+      <view class="mp-card-header">
+        <text class="mp-card-title">设备类型分布</text>
+        <text class="mp-card-extra" hover-class="mp-tap-active" bindtap="openDevices">全部设备 ›</text>
+      </view>
+      <view class="mp-card-body">
+        <view wx:if="{{summaryLoading && !hasSummary}}" class="mp-loading-box">
+          <t-loading theme="circular" size="40rpx" text="加载分布中..." />
+        </view>
+        <view wx:elif="{{!hasSummary}}" class="home-muted-text">统计暂不可用</view>
+        <view wx:elif="{{!distributionTotal}}" class="mp-empty-box">
+          <view class="mp-empty-title">暂无设备</view>
+          <view class="mp-empty-desc">数据更新后会在这里展示</view>
+        </view>
+        <view wx:else class="home-distribution">
+          <view class="home-type-ring" style="{{distributionRingStyle}}">
+            <view class="home-type-ring-inner">
+              <text class="home-type-ring-total">{{distributionTotal}}</text>
+              <text class="home-type-ring-unit">设备总数 / 台</text>
+            </view>
+          </view>
+
+          <view class="home-type-legend">
+            <view
+              wx:for="{{distributionPrimary}}"
+              wx:key="key"
+              class="home-type-row"
+              hover-class="mp-tap-active"
+              bindtap="openDevices"
+            >
+              <view class="home-type-dot" style="background-color: {{item.color}};"></view>
+              <text class="home-type-name">{{item.label}}</text>
+              <text class="home-type-count">{{item.count}}</text>
+              <text class="home-type-pct">{{item.percent}}</text>
+            </view>
+
+            <block wx:if="{{distributionExtra.length}}">
+              <view class="home-type-toggle" hover-class="mp-tap-active" bindtap="toggleMoreTypes">
+                <text>{{showMoreTypes ? '收起更多类型' : '另外 ' + distributionExtra.length + ' 种类型'}}</text>
+                <t-icon name="{{showMoreTypes ? 'chevron-up' : 'chevron-down'}}" size="28rpx" />
+              </view>
+              <block wx:if="{{showMoreTypes}}">
+                <view
+                  wx:for="{{distributionExtra}}"
+                  wx:key="key"
+                  class="home-type-row"
+                  hover-class="mp-tap-active"
+                  bindtap="openDevices"
+                >
+                  <view class="home-type-dot" style="background-color: {{item.color}};"></view>
+                  <text class="home-type-name">{{item.label}}</text>
+                  <text class="home-type-count">{{item.count}}</text>
+                  <text class="home-type-pct">{{item.percent}}</text>
+                </view>
+              </block>
+            </block>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 待处理告警 -->
+    <view class="mp-card">
+      <view class="mp-card-header">
+        <text class="mp-card-title">待处理告警</text>
+        <text class="mp-card-extra" hover-class="mp-tap-active" bindtap="openAlarms">查看全部 ›</text>
+      </view>
+      <view class="mp-card-body">
+        <view wx:if="{{alarmsLoading}}" class="mp-loading-box">
+          <t-loading theme="circular" size="40rpx" text="加载告警中..." />
+        </view>
+        <view wx:elif="{{alarmsError}}" class="mp-empty-box">
+          <view class="mp-empty-title">暂时无法加载</view>
+          <view class="mp-empty-desc">{{alarmsError}}</view>
+          <view class="mp-retry-btn" hover-class="mp-tap-active" bindtap="retryAlarms">重新加载</view>
+        </view>
+        <view wx:elif="{{!alarms.length}}" class="mp-empty-box">
+          <view class="mp-empty-title">暂无未处理告警</view>
+          <view class="mp-empty-desc">设备运行正常，有新告警时会在此提醒</view>
+        </view>
+        <view wx:else class="home-alarm-list">
+          <view
+            wx:for="{{alarms}}"
+            wx:key="id"
+            class="home-alarm-row"
+            hover-class="mp-tap-active"
+            data-id="{{item.id}}"
+            bindtap="openAlarmDetail"
+          >
+            <text class="home-level level-{{item.level}}">{{item.levelText}}</text>
+            <view class="home-alarm-copy">
+              <text class="home-alarm-desc">{{item.description}}</text>
+              <text class="home-alarm-meta">{{item.subtitle}}</text>
+            </view>
+            <text class="mp-chevron">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 快捷入口 -->
+    <view class="mp-card">
+      <view class="mp-card-header">
+        <text class="mp-card-title">常用入口</text>
+        <text class="mp-card-extra" hover-class="mp-tap-active" bindtap="openDevices">业务工作台 ›</text>
+      </view>
+      <view class="mp-card-body">
+        <view class="home-shortcuts">
+          <view class="home-shortcut" hover-class="mp-tap-active" bindtap="openFavorites">
+            <view class="home-shortcut-icon">
+              <t-icon name="star" size="38rpx" />
+            </view>
+            <text class="home-shortcut-label">我的关注</text>
+          </view>
+          <view class="home-shortcut" hover-class="mp-tap-active" bindtap="openRecent">
+            <view class="home-shortcut-icon">
+              <t-icon name="time" size="38rpx" />
+            </view>
+            <text class="home-shortcut-label">最近访问</text>
+          </view>
+          <view class="home-shortcut" hover-class="mp-tap-active" bindtap="openMap">
+            <view class="home-shortcut-icon">
+              <t-icon name="location" size="38rpx" />
+            </view>
+            <text class="home-shortcut-label">天地图</text>
+          </view>
+          <view class="home-shortcut" hover-class="mp-tap-active" bindtap="openOperations">
+            <view class="home-shortcut-icon">
+              <t-icon name="file-paste" size="38rpx" />
+            </view>
+            <text class="home-shortcut-label">操作记录</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 5. 我的园区 -->
+    <view class="mp-section-head">
+      <text class="mp-section-title">我的园区</text>
+      <text class="mp-section-extra" hover-class="mp-tap-active" bindtap="openSites">全部园区 ›</text>
+    </view>
+
+    <view wx:if="{{sitesLoading}}" class="mp-card">
+      <view class="mp-card-body">
+        <view class="mp-loading-box">
+          <t-loading theme="circular" size="40rpx" text="加载园区中..." />
+        </view>
+      </view>
+    </view>
+    <view wx:elif="{{sitesError}}" class="mp-card">
+      <view class="mp-card-body">
+        <view class="mp-empty-box">
+          <view class="mp-empty-title">暂时无法加载</view>
+          <view class="mp-empty-desc">{{sitesError}}</view>
+          <view class="mp-retry-btn" hover-class="mp-tap-active" bindtap="retrySites">重新加载</view>
+        </view>
+      </view>
+    </view>
+    <view wx:elif="{{!sites.length}}" class="mp-card">
+      <view class="mp-card-body">
+        <view class="mp-empty-box">
+          <view class="mp-empty-title">暂无可查看的园区</view>
+          <view class="mp-empty-desc">请联系企业管理员创建园区并挂载设备</view>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="home-site-list">
+      <view
+        wx:for="{{sites}}"
+        wx:key="id"
+        class="home-site-card"
+        hover-class="mp-tap-active"
+        data-id="{{item.id}}"
+        bindtap="openSiteDetail"
+      >
+        <view class="home-site-cover">
+          <image
+            wx:if="{{item.coverImage}}"
+            class="home-site-cover-img"
+            src="{{item.coverImage}}"
+            mode="aspectFill"
+            lazy-load
+          />
+          <t-icon wx:else name="map" size="48rpx" color="#ffffff" />
+        </view>
+        <view class="home-site-copy">
+          <text class="home-site-name">{{item.name}}</text>
+          <text class="home-site-meta">{{item.addressText}}</text>
+          <text class="home-site-meta">{{item.summaryText}}</text>
+        </view>
+        <text class="mp-chevron">›</text>
+      </view>
+    </view>
+  </block>
 </view>

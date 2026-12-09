@@ -1,5 +1,5 @@
 import { HOME_PAGE, h5Page, isDestination, type Destination } from '../../services/navigation'
-import { errorMessage, getSession, signIn, verifySession } from '../../services/session'
+import { clearSession, errorMessage, getSession, signIn, verifySession } from '../../services/session'
 
 type FieldName = '' | 'username' | 'password'
 
@@ -17,8 +17,16 @@ Page({
     target: null as Destination | null,
   },
 
-  async onLoad({ target }) {
+  async onLoad({ target, reason }) {
     if (isDestination(target)) this.setData({ target })
+    if (reason === 'expired' || reason === 'unauthorized') {
+      clearSession()
+      this.setData({
+        checking: false,
+        error: reason === 'expired' ? '登录已过期，请重新登录' : '',
+      })
+      return
+    }
     if (!getSession()) {
       this.setData({ checking: false })
       return

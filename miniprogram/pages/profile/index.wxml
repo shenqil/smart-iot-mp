@@ -1,16 +1,210 @@
-<view wx:if="{{authorized}}" class="screen">
-  <view class="panel profile">
-    <t-avatar size="96rpx" icon="user" />
-    <view>
-      <view class="profile-title">我的账号</view>
-      <view class="description">{{signedIn ? '已登录' : '请先登录'}}</view>
+<view wx:if="{{authorized}}" class="mp-page me-page">
+  <view wx:if="{{loading}}" class="me-boot-state">
+    <t-loading theme="circular" size="48rpx" text="正在加载..." layout="vertical" />
+  </view>
+
+  <view wx:elif="{{loadError}}" class="mp-card">
+    <view class="mp-card-body">
+      <view class="mp-empty-box">
+        <t-icon name="error-circle" size="72rpx" color="#be514e" />
+        <view class="mp-empty-title">暂时无法加载</view>
+        <view class="mp-empty-desc">{{loadError}}</view>
+        <view class="mp-retry-btn" hover-class="mp-tap-active" bindtap="retryLoad">重新加载</view>
+      </view>
     </view>
   </view>
-  <view class="panel account">
-    <block wx:if="{{signedIn}}">
-      <t-cell title="账号管理" left-icon="user" arrow bind:click="openAccount" />
-      <t-cell title="退出登录" left-icon="logout" bind:click="logout" />
-    </block>
-    <t-cell wx:else title="登录" left-icon="user" arrow bind:click="login" />
+
+  <block wx:else>
+    <!-- 1. 个人资料卡片 -->
+    <view class="me-profile">
+      <view class="me-avatar">
+        <image wx:if="{{profile.avatar}}" class="me-avatar-img" src="{{profile.avatar}}" mode="aspectFill" />
+        <t-icon wx:else name="user" size="56rpx" color="#16765f" />
+      </view>
+      <view class="me-profile-text">
+        <text class="me-profile-name">{{profile.displayName}}</text>
+        <text class="me-profile-phone">{{profile.phoneText}}</text>
+      </view>
+      <view class="me-profile-actions">
+        <view class="me-icon-btn me-icon-btn--profile" hover-class="mp-tap-active" bindtap="openEditProfile">
+          <t-icon name="edit" size="40rpx" />
+        </view>
+        <view class="me-icon-btn me-icon-btn--profile" hover-class="mp-tap-active" bindtap="openPasswordSheet">
+          <t-icon name="lock-on" size="40rpx" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 2. 当前企业卡片 -->
+    <view class="mp-card me-company-card">
+      <view class="me-company-body">
+        <view class="me-company-row">
+          <view class="mp-company me-company" hover-class="mp-tap-active" bindtap="openCompanyInfo">
+            <view class="mp-company-mark me-company-mark">
+              <image
+                wx:if="{{currentCompany && currentCompany.logo}}"
+                class="mp-company-mark-img"
+                src="{{currentCompany.logo}}"
+                mode="aspectFill"
+              />
+              <text wx:else>{{currentCompany ? currentCompany.initial : '企'}}</text>
+            </view>
+            <view class="mp-company-info">
+              <text class="me-kicker">当前企业</text>
+              <text class="me-company-name">{{currentCompany ? currentCompany.name : '尚未加入企业'}}</text>
+              <text class="me-company-sub">{{currentCompany ? currentCompany.subtext : '请选择可进入的企业'}}</text>
+            </view>
+          </view>
+          <view class="me-icon-btn" hover-class="mp-tap-active" bindtap="openCompanySwitcher">
+            <t-icon name="swap" size="40rpx" />
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 常用菜单 -->
+    <view class="mp-card">
+      <view class="mp-card-header">
+        <text class="mp-card-title">常用</text>
+      </view>
+      <view class="mp-card-body">
+        <view class="me-menu">
+          <view class="me-menu-item" hover-class="mp-tap-active" bindtap="openFavorites">
+            <view class="me-menu-label">
+              <view class="me-menu-icon">
+                <t-icon name="star" size="40rpx" />
+              </view>
+              <text>我的关注</text>
+            </view>
+            <text class="mp-chevron">›</text>
+          </view>
+          <view class="me-menu-item" hover-class="mp-tap-active" bindtap="openRecent">
+            <view class="me-menu-label">
+              <view class="me-menu-icon">
+                <t-icon name="time" size="40rpx" />
+              </view>
+              <text>最近访问</text>
+            </view>
+            <text class="mp-chevron">›</text>
+          </view>
+          <view class="me-menu-item" hover-class="mp-tap-active" bindtap="openOperations">
+            <view class="me-menu-label">
+              <view class="me-menu-icon">
+                <t-icon name="file-paste" size="40rpx" />
+              </view>
+              <text>操作记录</text>
+            </view>
+            <text class="mp-chevron">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 退出登录 -->
+    <view class="me-logout-btn" hover-class="mp-tap-active" bindtap="confirmLogout">
+      <text>{{logoutBusy ? '正在退出...' : '退出登录'}}</text>
+    </view>
+  </block>
+
+  <!-- 切换企业弹层 -->
+  <view wx:if="{{switching}}" class="me-sheet-mask" bindtap="closeCompanySwitcher">
+    <view class="me-sheet" catchtap="noop">
+      <view class="me-sheet-header">
+        <text class="me-sheet-title">切换企业</text>
+        <view class="me-sheet-close" hover-class="mp-tap-active" bindtap="closeCompanySwitcher">关闭</view>
+      </view>
+      <scroll-view class="me-sheet-body" scroll-y>
+        <view wx:if="{{switchingLoading && !companyOptions.length}}" class="mp-loading-box">
+          <t-loading theme="circular" size="40rpx" text="正在获取企业列表..." />
+        </view>
+        <view wx:else class="me-company-options">
+          <view
+            wx:for="{{companyOptions}}"
+            wx:key="companyId"
+            class="mp-company me-company-option {{item.current ? 'is-current' : ''}} {{item.disabled ? 'is-disabled' : ''}}"
+            hover-class="{{item.disabled ? '' : 'mp-tap-active'}}"
+            data-id="{{item.companyId}}"
+            data-disabled="{{item.disabled}}"
+            bindtap="chooseCompany"
+          >
+            <view class="mp-company-mark">
+              <image wx:if="{{item.logo}}" class="mp-company-mark-img" src="{{item.logo}}" mode="aspectFill" />
+              <text wx:else>{{item.initial}}</text>
+            </view>
+            <view class="mp-company-info">
+              <text class="mp-company-name">{{item.name}}</text>
+              <text class="mp-company-meta">{{item.subtext}}</text>
+            </view>
+            <text class="me-company-state {{item.disabled ? 'is-muted' : ''}}">{{item.stateText}}</text>
+          </view>
+        </view>
+        <view wx:if="{{!canSwitch}}" class="me-switch-note">当前账号没有其他可进入的企业</view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 修改密码弹层 -->
+  <view wx:if="{{passwordSheetVisible}}" class="me-sheet-mask" bindtap="closePasswordSheet">
+    <view class="me-sheet" catchtap="noop">
+      <view class="me-sheet-header">
+        <text class="me-sheet-title">修改密码</text>
+        <view class="me-sheet-close" hover-class="mp-tap-active" bindtap="closePasswordSheet">关闭</view>
+      </view>
+      <view class="me-sheet-body">
+        <view wx:if="{{passwordError}}" class="me-pwd-error">
+          <t-icon name="error-circle" size="32rpx" color="#b91c1c" />
+          <text class="me-pwd-error-text">{{passwordError}}</text>
+        </view>
+
+        <view class="me-field">
+          <text class="me-field-label">当前密码</text>
+          <input
+            class="me-field-input"
+            password
+            value="{{oldPassword}}"
+            placeholder="请输入当前密码"
+            placeholder-class="me-field-placeholder"
+            bindinput="onOldPasswordInput"
+          />
+        </view>
+
+        <view class="me-field">
+          <text class="me-field-label">新密码</text>
+          <input
+            class="me-field-input"
+            password
+            maxlength="64"
+            value="{{newPassword}}"
+            placeholder="8–64 个字符，须包含字母和数字"
+            placeholder-class="me-field-placeholder"
+            bindinput="onNewPasswordInput"
+          />
+        </view>
+
+        <view class="me-field">
+          <text class="me-field-label">确认密码</text>
+          <input
+            class="me-field-input"
+            password
+            maxlength="64"
+            value="{{confirmPassword}}"
+            placeholder="请再次输入新密码"
+            placeholder-class="me-field-placeholder"
+            bindinput="onConfirmPasswordInput"
+          />
+        </view>
+
+        <view class="me-pwd-submit">
+          <t-button
+            theme="primary"
+            size="large"
+            block
+            loading="{{passwordBusy}}"
+            disabled="{{passwordBusy}}"
+            bind:tap="submitPassword"
+          >修改密码</t-button>
+        </view>
+      </view>
+    </view>
   </view>
 </view>
