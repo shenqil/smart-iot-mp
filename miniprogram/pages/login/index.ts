@@ -1,10 +1,11 @@
-import { h5Page, isDestination, type Destination } from '../../services/navigation'
-import { errorMessage, getSession, signIn } from '../../services/session'
+import { HOME_PAGE, h5Page, isDestination, type Destination } from '../../services/navigation'
+import { errorMessage, getSession, signIn, verifySession } from '../../services/session'
 
 type FieldName = '' | 'username' | 'password'
 
 Page({
   data: {
+    checking: true,
     username: '',
     password: '',
     showPassword: false,
@@ -16,15 +17,28 @@ Page({
     target: null as Destination | null,
   },
 
-  onLoad({ target }) {
+  async onLoad({ target }) {
     if (isDestination(target)) this.setData({ target })
-    if (getSession()) this.finish()
+    if (!getSession()) {
+      this.setData({ checking: false })
+      return
+    }
+    const valid = await verifySession()
+    if (valid) {
+      this.finish()
+    } else {
+      this.setData({ checking: false })
+    }
   },
 
   finish() {
     const { target } = this.data
-    if (target) wx.redirectTo({ url: h5Page(target) })
-    else wx.switchTab({ url: '/pages/profile/index' })
+    wx.switchTab({
+      url: HOME_PAGE,
+      success() {
+        if (target) wx.navigateTo({ url: h5Page(target) })
+      },
+    })
   },
 
   onUsernameInput(event: WechatMiniprogram.Input) {

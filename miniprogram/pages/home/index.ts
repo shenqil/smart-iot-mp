@@ -1,6 +1,21 @@
-import { isDestination, openH5 } from '../../services/navigation'
+import { isDestination, openH5, requireAuth } from '../../services/navigation'
 
 Page({
+  data: {
+    authorized: false,
+  },
+  onLoad() {
+    this.syncAuth()
+  },
+  onShow() {
+    this.syncAuth()
+  },
+  syncAuth() {
+    const authorized = requireAuth()
+    if (this.data.authorized !== authorized) {
+      this.setData({ authorized })
+    }
+  },
   openWorkspace() {
     openH5('home')
   },

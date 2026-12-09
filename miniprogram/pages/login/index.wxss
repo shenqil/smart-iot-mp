@@ -17,6 +17,13 @@ page {
   background: radial-gradient(ellipse at 90% 0, #d9efe3, transparent 60%), #f5f9f6;
 }
 
+.login-checking {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .login-content {
   display: flex;
   flex-direction: column;

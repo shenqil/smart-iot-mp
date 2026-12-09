@@ -1,13 +1,22 @@
-import { loginPage, openH5 } from '../../services/navigation'
-import { errorMessage, getSession, signOut } from '../../services/session'
+import { openH5, redirectToLogin, requireAuth } from '../../services/navigation'
+import { errorMessage, signOut } from '../../services/session'
 
 Page({
-  data: { signedIn: false, busy: false },
+  data: { authorized: false, signedIn: false, busy: false },
+  onLoad() {
+    this.syncAuth()
+  },
   onShow() {
-    this.setData({ signedIn: Boolean(getSession()) })
+    this.syncAuth()
+  },
+  syncAuth() {
+    const authorized = requireAuth()
+    if (this.data.authorized !== authorized || this.data.signedIn !== authorized) {
+      this.setData({ authorized, signedIn: authorized })
+    }
   },
   login() {
-    wx.navigateTo({ url: loginPage() })
+    redirectToLogin()
   },
   openAccount() {
     openH5('me')
@@ -17,7 +26,8 @@ Page({
     this.setData({ busy: true })
     try {
       await signOut()
-      this.setData({ signedIn: false })
+      this.setData({ authorized: false, signedIn: false })
+      redirectToLogin()
     } catch (error) {
       wx.showToast({ title: errorMessage(error), icon: 'none' })
     } finally {

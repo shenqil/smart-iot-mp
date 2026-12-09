@@ -1,4 +1,4 @@
-<view class="screen">
+<view wx:if="{{authorized}}" class="screen">
   <view class="panel profile">
     <t-avatar size="96rpx" icon="user" />
     <view>

@@ -1,8 +1,8 @@
 {
   "pages": [
+    "pages/login/index",
     "pages/home/index",
     "pages/profile/index",
-    "pages/login/index",
     "pages/webview/index"
   ],
   "window": {

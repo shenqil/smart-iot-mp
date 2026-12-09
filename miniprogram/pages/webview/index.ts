@@ -1,5 +1,5 @@
 import { H5_ORIGIN } from '../../config'
-import { destinations, isDestination, loginPage, type Destination } from '../../services/navigation'
+import { destinations, isDestination, redirectToLogin, type Destination } from '../../services/navigation'
 import { getSession } from '../../services/session'
 
 Page({
@@ -18,7 +18,7 @@ Page({
     if (!target) return
     const session = getSession()
     if (!session) {
-      wx.redirectTo({ url: loginPage(target) })
+      redirectToLogin(target)
       return
     }
     const fragment = `token=${encodeURIComponent(session.token)}&expiresAt=${encodeURIComponent(session.expiresAt)}`

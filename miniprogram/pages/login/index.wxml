@@ -1,5 +1,8 @@
 <view class="login-page">
-  <view class="login-content">
+  <view wx:if="{{checking}}" class="login-checking">
+    <t-loading theme="circular" size="48rpx" text="正在进入..." layout="vertical" />
+  </view>
+  <view wx:else class="login-content">
     <view class="login-art" aria-hidden="true">
       <view class="login-art-wave"></view>
       <text class="login-art-tagline">SMART IOT · CONNECTED LIFE</text>
