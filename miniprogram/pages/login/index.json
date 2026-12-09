@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "智能物联网",
+  "navigationBarBackgroundColor": "#f5f9f6",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f5f9f6",
+  "usingComponents": {
+    "t-button": "tdesign-miniprogram/button/button",
+    "t-icon": "tdesign-miniprogram/icon/icon"
+  }
+}

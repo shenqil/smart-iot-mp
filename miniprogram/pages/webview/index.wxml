@@ -1,0 +1,5 @@
+<web-view wx:if="{{url}}" src="{{url}}" binderror="onLoadError"></web-view>
+<view wx:elif="{{error}}" class="screen">
+  <view class="description">{{error}}</view>
+  <button wx:if="{{target}}" bindtap="open">重试</button>
+</view>

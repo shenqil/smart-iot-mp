@@ -1,0 +1,17 @@
+<view class="screen">
+  <view class="heading">智能物联网</view>
+  <view class="panel workspace">
+    <view class="workspace-icon"><t-icon name="dashboard" size="44rpx" /></view>
+    <view class="workspace-title">业务工作台</view>
+    <view class="description">查看设备、告警、天地图和视频监控。</view>
+    <view class="workspace-link">
+      <t-button theme="primary" size="large" block bind:tap="openWorkspace">打开工作台</t-button>
+    </view>
+  </view>
+  <view class="shortcuts">
+    <button size="mini" data-target="devices" bindtap="openSection">设备</button>
+    <button size="mini" data-target="alarms" bindtap="openSection">告警</button>
+    <button size="mini" data-target="map" bindtap="openSection">天地图</button>
+    <button size="mini" data-target="operations" bindtap="openSection">运维</button>
+  </view>
+</view>

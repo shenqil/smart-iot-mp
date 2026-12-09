@@ -1,0 +1,26 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/profile/index",
+    "pages/login/index",
+    "pages/webview/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "智能物联网",
+    "navigationBarBackgroundColor": "#f4f7fa",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f4f7fa"
+  },
+  "tabBar": {
+    "color": "#627184",
+    "selectedColor": "#005bb8",
+    "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "首页" },
+      { "pagePath": "pages/profile/index", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

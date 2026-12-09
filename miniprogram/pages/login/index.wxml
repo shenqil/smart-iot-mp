@@ -1,0 +1,90 @@
+<view class="login-page">
+  <view class="login-content">
+    <view class="login-art" aria-hidden="true">
+      <view class="login-art-wave"></view>
+      <text class="login-art-tagline">SMART IOT · CONNECTED LIFE</text>
+    </view>
+
+    <view class="login-title">掌握每一份生长</view>
+    <view class="login-intro">登录智能物联网，随时查看园区与设备</view>
+
+    <view wx:if="{{error}}" class="login-error" role="alert">
+      <t-icon name="error-circle" size="34rpx" class="login-error-icon" />
+      <text class="login-error-text">{{error}}</text>
+    </view>
+
+    <view class="login-form">
+      <view class="form-item">
+        <view class="form-label">用户名</view>
+        <view class="input-box {{focusedField === 'username' ? 'is-focused' : ''}}">
+          <view class="input-prefix">
+            <t-icon name="user" size="40rpx" />
+          </view>
+          <input
+            class="input-control"
+            value="{{username}}"
+            placeholder="请输入用户名"
+            placeholder-class="input-placeholder"
+            confirm-type="next"
+            focus="{{usernameFocus}}"
+            bindinput="onUsernameInput"
+            bindfocus="onUsernameFocus"
+            bindblur="onUsernameBlur"
+            bindconfirm="focusPassword"
+          />
+          <view
+            wx:if="{{username}}"
+            class="input-action"
+            hover-class="input-action--active"
+            aria-label="清除内容"
+            catchtap="clearUsername"
+          >
+            <t-icon name="close-circle-filled" size="36rpx" />
+          </view>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">密码</view>
+        <view class="input-box {{focusedField === 'password' ? 'is-focused' : ''}}">
+          <view class="input-prefix">
+            <t-icon name="lock-on" size="40rpx" />
+          </view>
+          <input
+            class="input-control"
+            value="{{password}}"
+            password="{{!showPassword}}"
+            placeholder="请输入密码"
+            placeholder-class="input-placeholder"
+            confirm-type="done"
+            focus="{{passwordFocus}}"
+            bindinput="onPasswordInput"
+            bindfocus="onPasswordFocus"
+            bindblur="onPasswordBlur"
+            bindconfirm="submit"
+          />
+          <view
+            class="input-action"
+            hover-class="input-action--active"
+            aria-label="{{showPassword ? '隐藏密码' : '显示密码'}}"
+            catchtap="togglePassword"
+          >
+            <t-icon name="{{showPassword ? 'browse-off' : 'browse'}}" size="40rpx" />
+          </view>
+        </view>
+      </view>
+
+      <view class="login-submit-wrap">
+        <t-button
+          theme="primary"
+          size="large"
+          block
+          loading="{{busy}}"
+          disabled="{{busy}}"
+          t-class="login-submit-btn"
+          bind:tap="submit"
+        >登录</t-button>
+      </view>
+    </view>
+  </view>
+</view>

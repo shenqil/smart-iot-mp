@@ -1,0 +1,191 @@
+page {
+  --td-brand-color: #16765f;
+  --td-button-primary-bg-color: #16765f;
+  --td-button-primary-border-color: #16765f;
+  --td-button-primary-active-bg-color: #12624f;
+  --td-button-primary-active-border-color: #12624f;
+  --td-button-primary-disabled-bg: #7ab3a5;
+  --td-button-primary-disabled-border-color: #7ab3a5;
+  --td-button-large-height: 104rpx;
+  --td-button-border-radius: 28rpx;
+  background: #f5f9f6;
+}
+
+.login-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: radial-gradient(ellipse at 90% 0, #d9efe3, transparent 60%), #f5f9f6;
+}
+
+.login-content {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 40rpx 48rpx calc(60rpx + env(safe-area-inset-bottom));
+}
+
+/* 顶部品牌波浪视觉 */
+.login-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 24rpx 0 56rpx;
+}
+
+.login-art-wave {
+  width: 100%;
+  height: 220rpx;
+  opacity: 0.7;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 110' fill='none'%3E%3Cpath d='M8 80H232M30 100V15M210 100V15' stroke='%23418a70' opacity='.15'/%3E%3Cpath d='M10 65L45 65L66 32L90 80L120 40L144 56L170 26L195 52L230 25' stroke='%23418a70' stroke-width='3'/%3E%3Ccircle cx='170' cy='26' r='7' fill='%23418a70'/%3E%3C/svg%3E");
+}
+
+.login-art-tagline {
+  display: block;
+  margin-top: 28rpx;
+  font-size: 20rpx;
+  letter-spacing: 0.18em;
+  text-align: center;
+  color: #8faa9d;
+}
+
+/* 标题与副标题 */
+.login-title {
+  font-size: 58rpx;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #1c4f41;
+  margin-bottom: 20rpx;
+}
+
+.login-intro {
+  font-size: 26rpx;
+  line-height: 1.5;
+  color: #8b9e93;
+  margin-bottom: 56rpx;
+}
+
+/* 错误提示条 */
+.login-error {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx 28rpx;
+  margin-bottom: 36rpx;
+  background: #fef2f2;
+  border: 2rpx solid #fee2e2;
+  border-radius: 24rpx;
+  color: #b91c1c;
+  font-size: 26rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.login-error-icon {
+  flex-shrink: 0;
+  color: #b91c1c;
+}
+
+.login-error-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 表单与输入框卡片 */
+.login-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-item {
+  margin-bottom: 32rpx;
+}
+
+.form-label {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #315143;
+  line-height: 1.4;
+  margin-bottom: 16rpx;
+}
+
+.input-box {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 104rpx;
+  padding: 0 28rpx;
+  background: #ffffff;
+  border: 3rpx solid #dce8e1;
+  border-radius: 28rpx;
+  box-shadow: 0 4rpx 12rpx rgba(22, 118, 95, 0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-box.is-focused {
+  border-color: #16765f;
+  box-shadow:
+    0 0 0 7rpx rgba(22, 118, 95, 0.12),
+    0 6rpx 20rpx rgba(22, 118, 95, 0.08);
+}
+
+.input-prefix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #7d988b;
+  margin-right: 24rpx;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.input-box.is-focused .input-prefix {
+  color: #16765f;
+}
+
+.input-control {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #1c4f41;
+}
+
+.input-placeholder {
+  color: #9cb1a5;
+  font-weight: 400;
+}
+
+.input-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+  margin-right: -12rpx;
+  border-radius: 16rpx;
+  color: #7d988b;
+  flex-shrink: 0;
+}
+
+.input-action--active {
+  color: #16765f;
+  transform: scale(0.92);
+}
+
+/* 登录按钮 */
+.login-submit-wrap {
+  padding-top: 24rpx;
+}
+
+.login-submit-btn {
+  font-size: 32rpx !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em;
+  box-shadow: 0 16rpx 48rpx rgba(22, 118, 95, 0.26);
+}

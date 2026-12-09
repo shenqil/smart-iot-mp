@@ -1,0 +1,15 @@
+.workspace { margin-top: 32rpx; padding: 36rpx; }
+.workspace-icon {
+  display: flex;
+  width: 88rpx;
+  height: 88rpx;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24rpx;
+  color: #005bb8;
+  background: #e8f2ff;
+}
+.workspace-title { margin: 24rpx 0 8rpx; font-size: 34rpx; font-weight: 600; }
+.workspace-link { display: block; margin-top: 32rpx; }
+.shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 16rpx; margin-top: 24rpx; }
+.shortcuts button { margin: 0; color: #005bb8; background: #fff; }

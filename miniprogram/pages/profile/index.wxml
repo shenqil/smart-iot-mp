@@ -1,0 +1,16 @@
+<view class="screen">
+  <view class="panel profile">
+    <t-avatar size="96rpx" icon="user" />
+    <view>
+      <view class="profile-title">我的账号</view>
+      <view class="description">{{signedIn ? '已登录' : '请先登录'}}</view>
+    </view>
+  </view>
+  <view class="panel account">
+    <block wx:if="{{signedIn}}">
+      <t-cell title="账号管理" left-icon="user" arrow bind:click="openAccount" />
+      <t-cell title="退出登录" left-icon="logout" bind:click="logout" />
+    </block>
+    <t-cell wx:else title="登录" left-icon="user" arrow bind:click="login" />
+  </view>
+</view>
