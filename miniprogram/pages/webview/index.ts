@@ -1,22 +1,12 @@
 import { H5_ORIGIN } from '../../config'
 import {
   destinations,
+  H5_PARAM_KEYS,
   isDestination,
   redirectToLogin,
   type Destination,
 } from '../../services/navigation'
 import { getSession } from '../../services/session'
-
-const FORWARDED_QUERY_KEYS = [
-  'companyId',
-  'siteId',
-  'alarmId',
-  'deviceId',
-  'mode',
-  'tab',
-  'status',
-  'severity',
-] as const
 
 Page({
   data: {
@@ -32,7 +22,7 @@ Page({
       return
     }
     const query: Record<string, string> = {}
-    for (const key of FORWARDED_QUERY_KEYS) {
+    for (const key of H5_PARAM_KEYS) {
       const value = options[key]
       if (value) query[key] = value
     }

@@ -1,0 +1,56 @@
+<view class="mp-section-head">
+  <text class="mp-section-title">我的园区</text>
+  <text class="mp-section-extra" hover-class="mp-tap-active" bindtap="onAllTap">全部园区 ›</text>
+</view>
+
+<view wx:if="{{loading}}" class="mp-card">
+  <view class="mp-card-body">
+    <view class="mp-loading-box">
+      <t-loading theme="circular" size="40rpx" text="加载园区中..." />
+    </view>
+  </view>
+</view>
+<view wx:elif="{{error}}" class="mp-card">
+  <view class="mp-card-body">
+    <view class="mp-empty-box">
+      <view class="mp-empty-title">暂时无法加载</view>
+      <view class="mp-empty-desc">{{error}}</view>
+      <view class="mp-retry-btn" hover-class="mp-tap-active" bindtap="onRetry">重新加载</view>
+    </view>
+  </view>
+</view>
+<view wx:elif="{{!sites.length}}" class="mp-card">
+  <view class="mp-card-body">
+    <view class="mp-empty-box">
+      <view class="mp-empty-title">暂无可查看的园区</view>
+      <view class="mp-empty-desc">请联系企业管理员创建园区并挂载设备</view>
+    </view>
+  </view>
+</view>
+<view wx:else class="home-site-list">
+  <view
+    wx:for="{{sites}}"
+    wx:key="id"
+    class="home-site-card"
+    hover-class="mp-tap-active"
+    data-id="{{item.id}}"
+    bindtap="onItemTap"
+  >
+    <view class="home-site-cover">
+      <image
+        wx:if="{{item.coverImage}}"
+        class="home-site-cover-img"
+        src="{{item.coverImage}}"
+        mode="aspectFill"
+        lazy-load
+      />
+      <t-icon wx:else name="map" size="48rpx" color="#ffffff" />
+    </view>
+    <view class="home-site-copy">
+      <text class="home-site-name">{{item.name}}</text>
+      <text class="home-site-meta">{{item.addressText}}</text>
+      <text class="home-site-meta">{{item.summaryText}}</text>
+    </view>
+    <text class="mp-chevron">›</text>
+  </view>
+</view>

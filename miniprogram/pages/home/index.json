@@ -2,8 +2,12 @@
   "navigationBarTitleText": "首页",
   "enablePullDownRefresh": true,
   "usingComponents": {
-    "t-button": "tdesign-miniprogram/button/button",
     "t-icon": "tdesign-miniprogram/icon/icon",
-    "t-loading": "tdesign-miniprogram/loading/loading"
+    "t-loading": "tdesign-miniprogram/loading/loading",
+    "overview-card": "./components/overview-card/index",
+    "distribution-card": "./components/distribution-card/index",
+    "alarm-list-card": "./components/alarm-list-card/index",
+    "shortcut-grid-card": "./components/shortcut-grid-card/index",
+    "site-list-section": "./components/site-list-section/index"
   }
 }

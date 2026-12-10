@@ -1,0 +1,23 @@
+<view class="mp-card">
+  <view class="mp-card-header">
+    <text class="mp-card-title">常用入口</text>
+    <text class="mp-card-extra" hover-class="mp-tap-active" bindtap="onWorkbenchTap">业务工作台 ›</text>
+  </view>
+  <view class="mp-card-body">
+    <view class="home-shortcuts">
+      <view
+        wx:for="{{shortcuts}}"
+        wx:key="key"
+        class="home-shortcut"
+        hover-class="mp-tap-active"
+        data-key="{{item.key}}"
+        bindtap="onShortcutTap"
+      >
+        <view class="home-shortcut-icon">
+          <t-icon name="{{item.icon}}" size="38rpx" />
+        </view>
+        <text class="home-shortcut-label">{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+</view>

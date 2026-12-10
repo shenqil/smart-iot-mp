@@ -1,0 +1,29 @@
+.home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16rpx;
+}
+
+.home-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+  padding: 12rpx 0;
+}
+
+.home-shortcut-icon {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 24rpx;
+  background: #eef5ea;
+  color: var(--h5-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-shortcut-label {
+  font-size: 24rpx;
+  color: var(--h5-text);
+}

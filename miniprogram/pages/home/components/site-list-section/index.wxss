@@ -1,0 +1,58 @@
+.home-site-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.home-site-card {
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+  padding: 28rpx;
+  background: var(--h5-surface);
+  border: 2rpx solid var(--h5-line);
+  border-radius: var(--h5-radius);
+  box-shadow: 0 8rpx 40rpx rgba(24, 60, 44, 0.03);
+}
+
+.home-site-cover {
+  width: 144rpx;
+  height: 160rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(140deg, #d2e5d9, #a8c7b5);
+  flex: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-site-cover-img {
+  width: 100%;
+  height: 100%;
+}
+
+.home-site-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-site-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--h5-text);
+}
+
+.home-site-meta {
+  display: block;
+  margin-top: 12rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 22rpx;
+  color: var(--h5-muted);
+}

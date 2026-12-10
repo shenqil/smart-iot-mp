@@ -1,0 +1,53 @@
+<view class="mp-card home-overview">
+  <view class="mp-card-header">
+    <text class="home-overview-title">企业运行概况</text>
+    <text class="mp-card-extra" hover-class="mp-tap-active" bindtap="onCompanyTap">企业资料 ›</text>
+  </view>
+  <view class="mp-card-body">
+    <view wx:if="{{company}}" class="mp-company" hover-class="mp-tap-active" bindtap="onCompanyTap">
+      <view class="mp-company-mark">
+        <image
+          wx:if="{{company.logo}}"
+          class="mp-company-mark-img"
+          src="{{company.logo}}"
+          mode="aspectFill"
+        />
+        <text wx:else>{{company.initial}}</text>
+      </view>
+      <view class="mp-company-info">
+        <text class="mp-company-name">{{company.name}}</text>
+        <text class="mp-company-meta">{{company.meta}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{loading && !hasSummary}}" class="mp-loading-box">
+      <t-loading theme="circular" size="40rpx" text="加载统计中..." />
+    </view>
+
+    <view wx:elif="{{error && !hasSummary}}" class="mp-empty-box">
+      <view class="mp-empty-title">暂时无法加载</view>
+      <view class="mp-empty-desc">{{error}}</view>
+      <view class="mp-retry-btn" hover-class="mp-tap-active" bindtap="onRetry">重新加载</view>
+    </view>
+
+    <block wx:elif="{{hasSummary}}">
+      <view wx:if="{{stale}}" class="mp-notice-warning">刷新失败，显示上次数据</view>
+
+      <view class="home-metrics">
+        <view class="home-metric-item" hover-class="mp-tap-active" bindtap="onSitesTap">
+          <text class="home-metric-value">{{siteCount}}</text>
+          <text class="home-metric-label">园区</text>
+        </view>
+        <view class="home-metric-item" hover-class="mp-tap-active" bindtap="onDevicesTap">
+          <text class="home-metric-value">{{deviceCount}}</text>
+          <text class="home-metric-label">设备</text>
+        </view>
+      </view>
+
+      <view class="home-alarm-strip" hover-class="mp-tap-active" bindtap="onAlarmsTap">
+        <text class="home-alarm-strip-label">待处理告警</text>
+        <text class="home-alarm-strip-value">{{alarmCountText}} ›</text>
+      </view>
+    </block>
+  </view>
+</view>

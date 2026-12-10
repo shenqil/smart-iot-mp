@@ -1,5 +1,4 @@
 import {
-  deviceTypeColor,
   fetchDeviceSummary,
   fetchDeviceTypes,
   fetchMyCompanies,
@@ -7,125 +6,25 @@ import {
   fetchSites,
   fetchSiteSummary,
   fetchUnprocessedAlarmCount,
-  fmtDate,
-  fmtDateTime,
   formatUnprocessedCount,
   resolveActiveCompany,
-  type AppAlarm,
-  type AppDeviceSummary,
-  type CompanySite,
   type DeviceType,
   type MyCompany,
 } from '../../services/api'
 import { openH5, redirectToLogin, requireAuth } from '../../services/navigation'
 import { clearSessionIfMatches, errorMessage, getSelectedCompanyId, RequestError } from '../../services/session'
-
-const ALARM_LEVELS = ['', '紧急', '重要', '警告', '提示']
-
-interface CompanyView {
-  companyId: number
-  name: string
-  logo: string
-  initial: string
-  meta: string
-  role: MyCompany['role']
-}
-
-interface DistributionItem {
-  key: string
-  label: string
-  count: number
-  percent: string
-  color: string
-}
-
-interface AlarmItem {
-  id: number
-  level: number
-  levelText: string
-  description: string
-  subtitle: string
-}
-
-interface SiteItem {
-  id: number
-  name: string
-  coverImage: string
-  addressText: string
-  summaryText: string
-}
-
-function formatCompanyView(company: MyCompany): CompanyView {
-  const role = company.role === 'admin' ? '管理员' : '成员'
-  const status = company.status === 'active' ? '正常' : '已停用'
-  const expiry = company.expiredAt ? `有效期至 ${fmtDate(company.expiredAt)}` : '长期有效'
-  return {
-    companyId: company.companyId,
-    name: company.name || '当前企业',
-    logo: company.logo || '',
-    initial: (company.name || '企').slice(0, 1),
-    meta: `${role} · ${status} · ${expiry}`,
-    role: company.role,
-  }
-}
-
-function buildDistribution(stats: AppDeviceSummary, types: DeviceType[]) {
-  const total = stats.deviceCount ?? 0
-  const byId = new Map<number, DeviceType>()
-  for (const t of types) byId.set(t.id, t)
-
-  const sorted = [...(stats.deviceTypes ?? [])].sort((a, b) => b.count - a.count)
-  let cursor = 0
-  const gradientStops: string[] = []
-  const items: DistributionItem[] = sorted.map((entry) => {
-    const color = deviceTypeColor(entry.deviceTypeId)
-    const start = cursor
-    cursor += total > 0 ? (entry.count / total) * 100 : 0
-    gradientStops.push(`${color} ${start.toFixed(2)}% ${cursor.toFixed(2)}%`)
-    const label =
-      entry.deviceTypeId == null
-        ? '未分类'
-        : (byId.get(entry.deviceTypeId)?.name ?? `类型 ${entry.deviceTypeId}`)
-    const percent = total > 0 ? `${Math.round((entry.count / total) * 100)}%` : '0%'
-    return {
-      key: String(entry.deviceTypeId ?? 'none'),
-      label,
-      count: entry.count,
-      percent,
-      color,
-    }
-  })
-
-  return {
-    distributionTotal: total,
-    distributionRingStyle:
-      total > 0 && gradientStops.length
-        ? `background: conic-gradient(${gradientStops.join(', ')})`
-        : 'background: #e3ebe3',
-    distributionPrimary: items.slice(0, 5),
-    distributionExtra: items.slice(5),
-  }
-}
-
-function formatAlarms(records: AppAlarm[]): AlarmItem[] {
-  return records.map((alarm) => ({
-    id: alarm.id,
-    level: alarm.level,
-    levelText: ALARM_LEVELS[alarm.level] ?? '告警',
-    description: alarm.description || '设备告警',
-    subtitle: `${alarm.deviceName} · ${fmtDateTime(alarm.lastAlarmAt)}`,
-  }))
-}
-
-function formatSites(records: CompanySite[]): SiteItem[] {
-  return records.slice(0, 6).map((site) => ({
-    id: site.id,
-    name: site.name,
-    coverImage: site.coverImage || '',
-    addressText: [site.city, site.district, site.address].filter(Boolean).join(' ') || '园区资料待完善',
-    summaryText: '正在加载设备统计',
-  }))
-}
+import type { ShortcutKey } from './components/shortcut-grid-card/index'
+import {
+  buildDistribution,
+  EMPTY_DISTRIBUTION_RING_STYLE,
+  formatAlarms,
+  formatCompanyView,
+  formatSites,
+  type AlarmItem,
+  type CompanyView,
+  type DistributionItem,
+  type SiteItem,
+} from './presenter'
 
 Page({
   data: {
@@ -144,10 +43,8 @@ Page({
     alarmCountText: '—',
 
     distributionTotal: 0,
-    distributionRingStyle: 'background: #e3ebe3',
-    distributionPrimary: [] as DistributionItem[],
-    distributionExtra: [] as DistributionItem[],
-    showMoreTypes: false,
+    distributionRingStyle: EMPTY_DISTRIBUTION_RING_STYLE,
+    distributionItems: [] as DistributionItem[],
 
     alarmsLoading: true,
     alarmsError: '',
@@ -158,6 +55,7 @@ Page({
     sites: [] as SiteItem[],
   },
 
+  activeCompany: null as MyCompany | null,
   loadedCompanyId: null as number | null,
   lastLoadedAt: 0,
   requestSeq: 0,
@@ -220,7 +118,6 @@ Page({
         bootLoading: true,
         bootError: '',
         noCompany: false,
-        showMoreTypes: false,
       })
     }
 
@@ -230,6 +127,7 @@ Page({
       if (seq !== this.requestSeq) return
       company = resolveActiveCompany(companies)
       if (!company) {
+        this.activeCompany = null
         this.loadedCompanyId = null
         this.lastLoadedAt = Date.now()
         this.setData({
@@ -242,6 +140,7 @@ Page({
       }
       const companyView = formatCompanyView(company)
       const switched = this.loadedCompanyId !== company.companyId
+      this.activeCompany = company
       this.loadedCompanyId = company.companyId
       this.setData({
         bootLoading: false,
@@ -255,13 +154,15 @@ Page({
               summaryError: '',
               summaryStale: false,
               alarmCountText: '—',
+              distributionTotal: 0,
+              distributionRingStyle: EMPTY_DISTRIBUTION_RING_STYLE,
+              distributionItems: [],
               alarmsLoading: true,
               alarmsError: '',
               alarms: [],
               sitesLoading: true,
               sitesError: '',
               sites: [],
-              showMoreTypes: false,
             }
           : {}),
       })
@@ -395,64 +296,18 @@ Page({
   },
 
   retrySummary() {
-    const company = this.data.company
-    if (!company) return
-    void this.loadSummary(
-      {
-        companyId: company.companyId,
-        name: company.name,
-        logo: company.logo,
-        role: company.role,
-        status: 'active',
-        accessible: true,
-        manageable: company.role === 'admin',
-        expiredAt: null,
-        joinedAt: '',
-      },
-      this.requestSeq,
-    )
+    if (!this.activeCompany) return
+    void this.loadSummary(this.activeCompany, this.requestSeq)
   },
 
   retryAlarms() {
-    const company = this.data.company
-    if (!company) return
-    void this.loadAlarms(
-      {
-        companyId: company.companyId,
-        name: company.name,
-        logo: company.logo,
-        role: company.role,
-        status: 'active',
-        accessible: true,
-        manageable: company.role === 'admin',
-        expiredAt: null,
-        joinedAt: '',
-      },
-      this.requestSeq,
-    )
+    if (!this.activeCompany) return
+    void this.loadAlarms(this.activeCompany, this.requestSeq)
   },
 
   retrySites() {
-    const company = this.data.company
-    if (!company) return
-    void this.loadSites(
-      {
-        companyId: company.companyId,
-        name: company.name,
-        logo: company.logo,
-        role: company.role,
-        status: 'active',
-        accessible: true,
-        manageable: company.role === 'admin',
-        expiredAt: null,
-        joinedAt: '',
-      },
-      this.requestSeq,
-    )
-  },
-
-  toggleMoreTypes() {
-    this.setData({ showMoreTypes: !this.data.showMoreTypes })
+    if (!this.activeCompany) return
+    void this.loadSites(this.activeCompany, this.requestSeq)
   },
 
   openCompanyInfo() {
@@ -467,42 +322,52 @@ Page({
     openH5('devices')
   },
 
+  openDeviceType(event: WechatMiniprogram.CustomEvent<{ deviceTypeId: number | null }>) {
+    const deviceTypeId = event.detail?.deviceTypeId
+    if (typeof deviceTypeId === 'number' && Number.isSafeInteger(deviceTypeId) && deviceTypeId > 0) {
+      openH5('devices', { deviceTypeId })
+    } else {
+      openH5('devices')
+    }
+  },
+
   openAlarms() {
     openH5('alarms')
   },
 
-  openAlarmDetail(event: WechatMiniprogram.TouchEvent) {
-    const alarmId = Number(event.currentTarget.dataset.id)
-    if (Number.isSafeInteger(alarmId) && alarmId > 0) {
+  openAlarmDetail(event: WechatMiniprogram.CustomEvent<{ id: number | null }>) {
+    const alarmId = event.detail?.id
+    if (typeof alarmId === 'number' && Number.isSafeInteger(alarmId) && alarmId > 0) {
       openH5('alarms', { alarmId })
     } else {
       openH5('alarms')
     }
   },
 
-  openSiteDetail(event: WechatMiniprogram.TouchEvent) {
-    const siteId = Number(event.currentTarget.dataset.id)
-    if (Number.isSafeInteger(siteId) && siteId > 0) {
+  openSiteDetail(event: WechatMiniprogram.CustomEvent<{ id: number | null }>) {
+    const siteId = event.detail?.id
+    if (typeof siteId === 'number' && Number.isSafeInteger(siteId) && siteId > 0) {
       openH5('sites', { siteId })
     } else {
       openH5('sites')
     }
   },
 
-  openFavorites() {
-    openH5('devices', { mode: 'favorites' })
-  },
-
-  openRecent() {
-    openH5('devices', { mode: 'recent' })
-  },
-
-  openMap() {
-    openH5('map')
-  },
-
-  openOperations() {
-    openH5('operations')
+  handleShortcutTap(event: WechatMiniprogram.CustomEvent<{ key: ShortcutKey }>) {
+    switch (event.detail?.key) {
+      case 'favorites':
+        openH5('devices', { mode: 'favorites' })
+        break
+      case 'recent':
+        openH5('devices', { mode: 'recent' })
+        break
+      case 'map':
+        openH5('map')
+        break
+      case 'operations':
+        openH5('operations')
+        break
+    }
   },
 
   goProfile() {

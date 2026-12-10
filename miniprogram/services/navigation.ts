@@ -18,11 +18,24 @@ export const destinations = {
 
 export type Destination = keyof typeof destinations
 
+export const H5_PARAM_KEYS = [
+  'companyId',
+  'siteId',
+  'alarmId',
+  'deviceId',
+  'deviceTypeId',
+  'mode',
+  'tab',
+  'status',
+  'severity',
+] as const
+
 export interface H5Params {
   companyId?: number
   siteId?: number
   alarmId?: number
   deviceId?: number
+  deviceTypeId?: number
   mode?: string
   tab?: string
   status?: string
@@ -35,18 +48,12 @@ export function isDestination(value: unknown): value is Destination {
 
 export function h5Page(target: Destination, params: H5Params = {}) {
   const query: string[] = [`target=${encodeURIComponent(target)}`]
-  const companyId = params.companyId ?? getSelectedCompanyId() ?? undefined
-  const entries: Array<[string, string | number | undefined]> = [
-    ['companyId', companyId],
-    ['siteId', params.siteId],
-    ['alarmId', params.alarmId],
-    ['deviceId', params.deviceId],
-    ['mode', params.mode],
-    ['tab', params.tab],
-    ['status', params.status],
-    ['severity', params.severity],
-  ]
-  for (const [key, value] of entries) {
+  const resolved: H5Params = {
+    ...params,
+    companyId: params.companyId ?? getSelectedCompanyId() ?? undefined,
+  }
+  for (const key of H5_PARAM_KEYS) {
+    const value = resolved[key]
     if (value !== undefined && value !== '') {
       query.push(`${key}=${encodeURIComponent(String(value))}`)
     }
