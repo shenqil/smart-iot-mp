@@ -1,14 +1,23 @@
 import {
   companyDenyReason,
+  fetchDeviceSummary,
   fetchMe,
   fetchMyCompanies,
+  fetchUnprocessedAlarmCount,
   fmtDate,
+  formatUnprocessedCount,
   resolveActiveCompany,
   updatePassword,
   type MyCompany,
   type Profile,
 } from '../../services/api'
-import { openH5, redirectToLogin, requireAuth } from '../../services/navigation'
+import { getNavMetrics } from '../../services/layout'
+import {
+  openH5,
+  redirectToLogin,
+  redirectToNoCompany,
+  requireAuth,
+} from '../../services/navigation'
 import {
   clearSessionIfMatches,
   errorMessage,
@@ -30,6 +39,7 @@ interface CompanyOptionView {
 
 interface ProfileView {
   displayName: string
+  initial: string
   phoneText: string
   avatar: string
 }
@@ -39,10 +49,15 @@ interface CurrentCompanyView {
   name: string
   logo: string
   initial: string
+  roleText: string
   subtext: string
 }
 
 const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).{8,64}$/
+
+function roleShortLabel(role: MyCompany['role'] | undefined): string {
+  return role === 'admin' ? '管理员' : '成员'
+}
 
 function roleLabel(role: MyCompany['role'] | undefined): string {
   return role === 'admin' ? '企业管理员' : '企业成员'
@@ -53,8 +68,10 @@ function formatCompanySubtext(company: MyCompany): string {
 }
 
 function formatProfileView(me: Profile): ProfileView {
+  const displayName = me.nickname || me.username || '我的账号'
   return {
-    displayName: me.nickname || me.username || '我的账号',
+    displayName,
+    initial: displayName.slice(0, 1).toUpperCase(),
     phoneText: me.phone || '未填写手机号',
     avatar: me.avatar || '',
   }
@@ -67,6 +84,7 @@ function formatCurrentCompany(company: MyCompany | null): CurrentCompanyView | n
     name: company.name || '当前企业',
     logo: company.logo || '',
     initial: (company.name || '企').slice(0, 1),
+    roleText: roleShortLabel(company.role),
     subtext: formatCompanySubtext(company),
   }
 }
@@ -95,17 +113,25 @@ function buildCompanyOptions(companies: MyCompany[], activeId: number | null) {
 
 Page({
   data: {
+    navTop: 44,
+    navRightPadding: 104,
     authorized: false,
     loading: true,
     loadError: '',
     profile: {
       displayName: '我的账号',
+      initial: '我',
       phoneText: '未填写手机号',
       avatar: '',
     } as ProfileView,
     currentCompany: null as CurrentCompanyView | null,
     companyOptions: [] as CompanyOptionView[],
     canSwitch: false,
+
+    siteCountText: '—',
+    deviceCountText: '—',
+    alarmCount: 0,
+    alarmCountText: '—',
 
     switching: false,
     switchingLoading: false,
@@ -124,6 +150,8 @@ Page({
   requestSeq: 0,
 
   onLoad() {
+    const { navTop, navRightPadding } = getNavMetrics()
+    this.setData({ navTop, navRightPadding })
     if (this.syncAuth()) {
       void this.loadProfile(true)
     }
@@ -174,7 +202,11 @@ Page({
       if (seq !== this.requestSeq) return
       this.companiesRaw = companies
       const active = resolveActiveCompany(companies)
-      const { options, canSwitch } = buildCompanyOptions(companies, active?.companyId ?? null)
+      if (!active) {
+        redirectToNoCompany()
+        return
+      }
+      const { options, canSwitch } = buildCompanyOptions(companies, active.companyId)
       this.setData({
         loading: false,
         loadError: '',
@@ -183,6 +215,7 @@ Page({
         companyOptions: options,
         canSwitch,
       })
+      void this.loadStats(active, seq)
     } catch (error) {
       if (seq !== this.requestSeq) return
       if (this.handleAuthError(error)) return
@@ -193,6 +226,20 @@ Page({
     }
   },
 
+  async loadStats(company: MyCompany, seq: number) {
+    const [summary, alarm] = await Promise.all([
+      fetchDeviceSummary(company.companyId, company.role).catch(() => null),
+      fetchUnprocessedAlarmCount(company.companyId, company.role).catch(() => null),
+    ])
+    if (seq !== this.requestSeq) return
+    this.setData({
+      siteCountText: summary ? String(summary.siteCount ?? 0) : '—',
+      deviceCountText: summary ? String(summary.deviceCount ?? 0) : '—',
+      alarmCount: alarm?.count ?? 0,
+      alarmCountText: alarm ? formatUnprocessedCount(alarm) : '—',
+    })
+  },
+
   retryLoad() {
     void this.loadProfile(true)
   },
@@ -201,11 +248,27 @@ Page({
     openH5('profile')
   },
 
+  openSites() {
+    openH5('sites')
+  },
+
+  openDevices() {
+    openH5('device-list')
+  },
+
+  openPendingAlarms() {
+    openH5('alarm-list', { processed: 'false' })
+  },
+
+  openAlarms() {
+    openH5('alarm-list')
+  },
+
   openCompanyInfo() {
     if (this.data.currentCompany) {
       openH5('company-info')
     } else {
-      this.openCompanySwitcher()
+      void this.openCompanySwitcher()
     }
   },
 
@@ -266,7 +329,12 @@ Page({
       currentCompany: formatCurrentCompany(picked),
       companyOptions: options,
       canSwitch,
+      siteCountText: '—',
+      deviceCountText: '—',
+      alarmCount: 0,
+      alarmCountText: '—',
     })
+    void this.loadStats(picked, ++this.requestSeq)
     wx.showToast({ title: `已切换至${picked.name}`, icon: 'none' })
   },
 
@@ -344,7 +412,7 @@ Page({
       title: '退出登录',
       content: '确认退出当前账号？',
       confirmText: '退出',
-      confirmColor: '#be514e',
+      confirmColor: '#c23b2e',
       success: (res) => {
         if (res.confirm) {
           void this.performLogout()

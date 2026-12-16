@@ -1,1 +1,10 @@
-{ "navigationBarTitleText": "业务工作台" }
+{
+  "navigationBarTitleText": "业务工作台",
+  "navigationBarBackgroundColor": "#054434",
+  "navigationBarTextStyle": "white",
+  "backgroundColorTop": "#054434",
+  "backgroundColorBottom": "#04382a",
+  "usingComponents": {
+    "glass-bg": "/components/glass-bg/index"
+  }
+}

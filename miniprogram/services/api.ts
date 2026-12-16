@@ -71,7 +71,22 @@ export interface CompanySite {
   city: string
   district: string
   address: string
+  latitude?: number | null
+  longitude?: number | null
   status: 'active' | 'inactive' | 'under_construction'
+}
+
+export interface WeatherData {
+  temperature: number
+  humidity: number
+  weather: string
+  windDirection?: string
+  windPower?: string
+  province?: string
+  city?: string
+  district?: string
+  updateTime?: string
+  stale?: boolean
 }
 
 export interface SiteSummary {
@@ -182,6 +197,15 @@ export async function fetchDeviceTypes(): Promise<DeviceType[]> {
   const query = buildQuery({ page: 1, pageSize: 100, sort: 'sort' })
   const page = await apiRequest<PageResult<DeviceType>>('GET', `/api/v1/common/device-types${query}`)
   return page.records ?? []
+}
+
+export function fetchIpWeather(): Promise<WeatherData> {
+  return apiRequest<WeatherData>('GET', '/api/v1/common/weather', { timeout: 6000 })
+}
+
+export function fetchSiteWeather(lat: number, lng: number): Promise<WeatherData> {
+  const query = buildQuery({ lat, lng })
+  return apiRequest<WeatherData>('GET', `/api/v1/common/weather${query}`, { timeout: 6000 })
 }
 
 export function resolveActiveCompany(companies: MyCompany[]): MyCompany | null {

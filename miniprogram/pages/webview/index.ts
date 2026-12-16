@@ -1,5 +1,5 @@
-import { H5_ORIGIN } from '../../config'
 import {
+  buildH5HandoffUrl,
   destinations,
   H5_PARAM_KEYS,
   isDestination,
@@ -15,6 +15,7 @@ Page({
     query: {} as Record<string, string>,
     error: '',
   },
+
   onLoad(options: Record<string, string | undefined>) {
     const { target } = options
     if (!isDestination(target)) {
@@ -30,6 +31,7 @@ Page({
     wx.setNavigationBarTitle({ title: destinations[target] })
     this.open()
   },
+
   open() {
     const { target, query } = this.data
     if (!target) return
@@ -38,17 +40,12 @@ Page({
       redirectToLogin(target)
       return
     }
-    const params: string[] = [`target=${encodeURIComponent(target)}`]
-    for (const key of Object.keys(query)) {
-      const val = query[key]
-      if (val) params.push(`${encodeURIComponent(key)}=${encodeURIComponent(val)}`)
-    }
-    const fragment = `token=${encodeURIComponent(session.token)}&expiresAt=${encodeURIComponent(session.expiresAt)}`
     this.setData({
-      url: `${H5_ORIGIN}/h5/handoff?${params.join('&')}#${fragment}`,
+      url: buildH5HandoffUrl(target, session, query),
       error: '',
     })
   },
+
   onLoadError() {
     this.setData({ url: '', error: '页面无法加载，请检查网络后重试。' })
   },

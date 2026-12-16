@@ -1,8 +1,11 @@
 {
-  "navigationBarTitleText": "我的",
+  "navigationStyle": "custom",
+  "navigationBarTextStyle": "white",
   "enablePullDownRefresh": true,
+  "backgroundTextStyle": "light",
+  "backgroundColorTop": "#054434",
   "usingComponents": {
-    "t-button": "tdesign-miniprogram/button/button",
+    "glass-bg": "/components/glass-bg/index",
     "t-icon": "tdesign-miniprogram/icon/icon",
     "t-loading": "tdesign-miniprogram/loading/loading"
   }

@@ -1,0 +1,34 @@
+<glass-bg />
+
+<view class="lg-page no-company-page" style="padding-top: {{navTop + 48}}px;">
+  <view class="lg-card no-company-card">
+    <view class="lg-empty-box">
+      <view class="lg-empty-halo">
+        <t-icon name="city-15" size="56rpx" color="#095f46" />
+      </view>
+      <view class="lg-empty-title">暂无可访问的企业</view>
+      <view class="lg-empty-desc">请联系企业管理员确认企业成员与访问权限</view>
+
+      <view class="no-company-actions">
+        <button
+          class="lg-btn lg-btn-primary {{checking ? 'lg-btn-disabled' : ''}}"
+          disabled="{{checking}}"
+          hover-class="lg-press"
+          bindtap="recheckCompanies"
+        >
+          {{checking ? '正在检查…' : '重新检查权限'}}
+        </button>
+
+        <button
+          class="lg-btn lg-btn-danger {{logoutBusy ? 'lg-btn-disabled' : ''}}"
+          disabled="{{logoutBusy}}"
+          hover-class="lg-press"
+          bindtap="confirmLogout"
+        >
+          <t-icon name="logout" size="34rpx" color="#c23b2e" />
+          <text>{{logoutBusy ? '正在退出…' : '退出登录'}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

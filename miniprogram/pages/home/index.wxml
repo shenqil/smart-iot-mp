@@ -1,85 +1,293 @@
-<view wx:if="{{authorized}}" class="mp-page home-page">
-  <!-- 首屏加载中 -->
-  <view wx:if="{{bootLoading}}" class="home-boot-state">
-    <t-loading theme="circular" size="48rpx" text="正在加载企业数据..." layout="vertical" />
+<glass-bg />
+
+<view wx:if="{{authorized}}" class="lg-page home-page" style="padding-top: {{navTop}}px;">
+  <!-- 顶部问候（避让右上角胶囊） -->
+  <view class="home-top" style="padding-right: {{navRightPadding}}px;">
+    <view class="home-greeting">{{greetingText}}{{userName ? '，' + userName : ''}}</view>
+    <view class="home-brand">智能物联网</view>
   </view>
 
-  <!-- 首屏异常 -->
-  <view wx:elif="{{bootError}}" class="mp-card">
-    <view class="mp-card-body">
-      <view class="mp-empty-box">
-        <t-icon name="error-circle" size="72rpx" color="#be514e" />
-        <view class="mp-empty-title">暂时无法加载</view>
-        <view class="mp-empty-desc">{{bootError}}</view>
-        <view class="mp-retry-btn" hover-class="mp-tap-active" bindtap="retryAll">重新加载</view>
+  <!-- 首屏骨架屏 -->
+  <block wx:if="{{bootLoading}}">
+    <view class="lg-card">
+      <view class="lg-card-body">
+        <view class="lg-skel lg-skel-line-lg" />
+        <view class="lg-skel lg-skel-line-sm" style="margin-top: 14rpx;" />
+        <view class="lg-skel-grid-3">
+          <view class="lg-skel lg-skel-box" />
+          <view class="lg-skel lg-skel-box" />
+          <view class="lg-skel lg-skel-box" />
+        </view>
       </view>
     </view>
-  </view>
-
-  <!-- 尚未加入任何可用企业 -->
-  <view wx:elif="{{noCompany}}" class="mp-card">
-    <view class="mp-card-body">
-      <view class="mp-empty-box">
-        <t-icon name="city-15" size="76rpx" color="#85998f" />
-        <view class="mp-empty-title">暂无可进入的企业</view>
-        <view class="mp-empty-desc">请联系企业管理员为您分配企业权限，或在「我的」中查看账号状态</view>
-        <view class="home-empty-actions">
-          <view class="mp-retry-btn" hover-class="mp-tap-active" bindtap="retryAll">刷新</view>
-          <view class="mp-retry-btn home-primary-outline" hover-class="mp-tap-active" bindtap="goProfile">前往我的</view>
+    <view class="lg-card">
+      <view class="lg-card-body">
+        <view class="lg-skel lg-skel-line-sm" style="margin-bottom: 24rpx;" />
+        <view class="lg-row">
+          <view class="lg-skel lg-skel-ring" />
+          <view class="lg-grow">
+            <view class="lg-skel lg-skel-line" style="margin-bottom: 18rpx;" />
+            <view class="lg-skel lg-skel-line" style="margin-bottom: 18rpx; width: 82%;" />
+            <view class="lg-skel lg-skel-line" style="width: 68%;" />
+          </view>
         </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 首屏异常 -->
+  <view wx:elif="{{bootError}}" class="lg-card">
+    <view class="lg-card-body">
+      <view class="lg-empty-box">
+        <t-icon name="error-circle" size="72rpx" color="#c23b2e" />
+        <view class="lg-empty-title">暂时无法加载</view>
+        <view class="lg-empty-desc">{{bootError}}</view>
+        <view class="lg-retry-btn" hover-class="lg-press" bindtap="retryAll">重新加载</view>
       </view>
     </view>
   </view>
 
   <!-- 主内容区 -->
   <block wx:else>
-    <overview-card
-      company="{{company}}"
-      loading="{{summaryLoading}}"
-      error="{{summaryError}}"
-      stale="{{summaryStale}}"
-      hasSummary="{{hasSummary}}"
-      siteCount="{{siteCount}}"
-      deviceCount="{{deviceCount}}"
-      alarmCountText="{{alarmCountText}}"
-      bind:companytap="openCompanyInfo"
-      bind:sitestap="openSites"
-      bind:devicestap="openDevices"
-      bind:alarmstap="openAlarms"
-      bind:retry="retrySummary"
-    />
+    <!-- 实时天气卡片 -->
+    <view wx:if="{{weather}}" class="lg-card home-weather">
+      <view class="home-weather-main">
+        <view class="lg-tile home-weather-tile" style="background: {{weather.tileBg}};">
+          <t-icon name="{{weather.iconName}}" size="44rpx" color="#ffffff" />
+        </view>
+        <view class="home-weather-temp-wrap">
+          <view class="home-weather-temp-row">
+            <text class="home-weather-temp">{{weather.temp}}</text>
+            <text class="home-weather-unit">℃</text>
+            <text class="home-weather-desc">{{weather.weather}}</text>
+          </view>
+          <view class="home-weather-meta">
+            <text wx:if="{{weather.humidityText}}">{{weather.humidityText}}</text>
+            <text wx:if="{{weather.humidityText && weather.windText}}"> · </text>
+            <text wx:if="{{weather.windText}}">{{weather.windText}}</text>
+          </view>
+        </view>
+        <view class="home-weather-place">
+          <view class="home-weather-loc">
+            <t-icon name="location" size="26rpx" color="#095f46" />
+            <text class="lg-ellipsis">{{weather.region}}</text>
+          </view>
+          <text wx:if="{{weather.timeText}}" class="home-weather-time">{{weather.timeText}}</text>
+        </view>
+      </view>
+    </view>
 
-    <distribution-card
-      loading="{{summaryLoading}}"
-      hasSummary="{{hasSummary}}"
-      total="{{distributionTotal}}"
-      ringStyle="{{distributionRingStyle}}"
-      items="{{distributionItems}}"
-      bind:alltap="openDevices"
-      bind:itemtap="openDeviceType"
-    />
+    <!-- 企业概览卡片 -->
+    <view class="lg-card">
+      <view class="lg-card-body">
+        <view class="lg-row">
+          <view class="lg-grow">
+            <view class="home-company-name lg-ellipsis">{{company ? company.name : '当前企业'}}</view>
+            <view wx:if="{{company}}" class="home-company-meta lg-ellipsis">{{company.meta}}</view>
+          </view>
+          <view class="lg-card-extra" hover-class="lg-press" bindtap="openCompanyInfo">
+            <text>企业资料</text>
+            <t-icon name="chevron-right" size="30rpx" color="#095f46" />
+          </view>
+        </view>
 
-    <alarm-list-card
-      loading="{{alarmsLoading}}"
-      error="{{alarmsError}}"
-      alarms="{{alarms}}"
-      bind:alltap="openAlarms"
-      bind:itemtap="openAlarmDetail"
-      bind:retry="retryAlarms"
-    />
+        <view wx:if="{{summaryLoading && !hasSummary}}" class="lg-skel-grid-3">
+          <view class="lg-skel lg-skel-box" />
+          <view class="lg-skel lg-skel-box" />
+          <view class="lg-skel lg-skel-box" />
+        </view>
+        <view wx:elif="{{summaryError && !hasSummary}}" class="lg-empty-box">
+          <view class="lg-empty-desc">{{summaryError}}</view>
+          <view class="lg-retry-btn" hover-class="lg-press" bindtap="retrySummary">重试</view>
+        </view>
+        <block wx:elif="{{hasSummary}}">
+          <view wx:if="{{summaryStale}}" class="lg-notice lg-notice-warning home-stale-notice">
+            <text>刷新失败，当前显示上次数据</text>
+          </view>
+          <view class="home-metrics">
+            <view class="home-metric-block" hover-class="lg-press" bindtap="openSites">
+              <text class="home-metric-num">{{siteCount}}</text>
+              <text class="home-metric-lab">园区</text>
+            </view>
+            <view class="home-metric-block" hover-class="lg-press" bindtap="openDevices">
+              <text class="home-metric-num">{{deviceCount}}</text>
+              <text class="home-metric-lab">设备</text>
+            </view>
+            <view class="home-metric-block" hover-class="lg-press" bindtap="openAlarms">
+              <text class="home-metric-num {{alarmCount > 0 ? 'is-alert' : ''}}">{{alarmCountText}}</text>
+              <text class="home-metric-lab">待处理告警</text>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
 
-    <shortcut-grid-card
-      bind:workbenchtap="openDevices"
-      bind:shortcuttap="handleShortcutTap"
-    />
+    <!-- 设备分布卡片 -->
+    <view class="lg-card">
+      <view class="lg-card-header">
+        <text class="lg-card-title">设备分布</text>
+        <view class="lg-card-extra" hover-class="lg-press" bindtap="openDevices">
+          <text>全部设备</text>
+          <t-icon name="chevron-right" size="30rpx" color="#095f46" />
+        </view>
+      </view>
+      <view class="lg-card-body">
+        <view wx:if="{{summaryLoading && !hasSummary}}" class="lg-row">
+          <view class="lg-skel lg-skel-ring" />
+          <view class="lg-grow">
+            <view class="lg-skel lg-skel-line" style="margin-bottom: 16rpx;" />
+            <view class="lg-skel lg-skel-line" style="margin-bottom: 16rpx; width: 80%;" />
+            <view class="lg-skel lg-skel-line" style="width: 62%;" />
+          </view>
+        </view>
+        <view wx:elif="{{!distributionItems.length}}" class="lg-empty-box">
+          <view class="lg-empty-desc">暂无设备分类数据</view>
+        </view>
+        <view wx:else class="home-dist">
+          <view class="home-dist-ring" style="{{distributionRingStyle}}">
+            <view class="home-dist-hole">
+              <text class="home-dist-total">{{distributionTotal}}</text>
+              <text class="home-dist-unit">台设备</text>
+            </view>
+          </view>
+          <view class="home-dist-legend">
+            <view
+              wx:for="{{distributionItems}}"
+              wx:key="key"
+              class="home-dist-item"
+              hover-class="lg-press"
+              data-type-id="{{item.deviceTypeId}}"
+              bindtap="openDeviceType"
+            >
+              <view class="home-dist-dot" style="background: {{item.color}};" />
+              <text class="home-dist-name lg-ellipsis">{{item.label}}</text>
+              <text class="home-dist-count">{{item.count}}</text>
+              <text class="home-dist-pct">{{item.percent}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
 
-    <site-list-section
-      loading="{{sitesLoading}}"
-      error="{{sitesError}}"
-      sites="{{sites}}"
-      bind:alltap="openSites"
-      bind:itemtap="openSiteDetail"
-      bind:retry="retrySites"
-    />
+    <!-- 快捷入口 -->
+    <view class="lg-card">
+      <view class="lg-card-header">
+        <text class="lg-card-title">快捷入口</text>
+      </view>
+      <view class="lg-card-body">
+        <view class="home-shortcuts">
+          <view class="home-shortcut" hover-class="lg-press" bindtap="openFavorites">
+            <view class="lg-tile lg-tile-sm" style="background: linear-gradient(150deg, #fb7185, #e11d48);">
+              <t-icon name="heart" size="36rpx" color="#ffffff" />
+            </view>
+            <text class="home-shortcut-label">我的关注</text>
+          </view>
+          <view class="home-shortcut" hover-class="lg-press" bindtap="openRecent">
+            <view class="lg-tile lg-tile-sm" style="background: linear-gradient(150deg, #38bdf8, #0284c7);">
+              <t-icon name="time" size="36rpx" color="#ffffff" />
+            </view>
+            <text class="home-shortcut-label">最近访问</text>
+          </view>
+          <view class="home-shortcut" hover-class="lg-press" bindtap="openGisTab">
+            <view class="lg-tile lg-tile-sm" style="background: linear-gradient(150deg, #34d399, #059669);">
+              <t-icon name="location" size="36rpx" color="#ffffff" />
+            </view>
+            <text class="home-shortcut-label">GIS 地图</text>
+          </view>
+          <view class="home-shortcut" hover-class="lg-press" bindtap="openOperations">
+            <view class="lg-tile lg-tile-sm" style="background: linear-gradient(150deg, #a78bfa, #7c3aed);">
+              <t-icon name="file-paste" size="36rpx" color="#ffffff" />
+            </view>
+            <text class="home-shortcut-label">操作记录</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 待处理告警 -->
+    <view class="lg-card">
+      <view class="lg-card-header">
+        <text class="lg-card-title">待处理告警</text>
+        <view class="lg-card-extra" hover-class="lg-press" bindtap="openAlarms">
+          <text>全部</text>
+          <t-icon name="chevron-right" size="30rpx" color="#095f46" />
+        </view>
+      </view>
+      <view class="lg-card-body">
+        <view wx:if="{{alarmsLoading && !alarms.length}}">
+          <view class="lg-skel lg-skel-row" />
+          <view class="lg-skel lg-skel-row" />
+        </view>
+        <view wx:elif="{{alarmsError && !alarms.length}}" class="lg-empty-box">
+          <view class="lg-empty-desc">{{alarmsError}}</view>
+          <view class="lg-retry-btn" hover-class="lg-press" bindtap="retryAlarms">重试</view>
+        </view>
+        <view wx:elif="{{!alarms.length}}" class="lg-empty-box">
+          <view class="lg-empty-desc">当前没有待处理告警，设备运行平稳</view>
+        </view>
+        <view wx:else class="home-alarms">
+          <view
+            wx:for="{{alarms}}"
+            wx:key="id"
+            class="home-alarm-row"
+            hover-class="lg-press"
+            data-id="{{item.id}}"
+            bindtap="openAlarmDetail"
+          >
+            <text class="lg-tag {{item.level <= 2 ? 'lg-tag-danger' : 'lg-tag-warning'}}">{{item.levelText}}</text>
+            <view class="lg-grow">
+              <view class="home-alarm-title lg-ellipsis">{{item.description}}</view>
+              <view class="home-alarm-sub lg-ellipsis">{{item.subtitle}}</view>
+            </view>
+            <text class="lg-chevron">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 园区列表 -->
+    <view class="lg-card">
+      <view class="lg-card-header">
+        <text class="lg-card-title">园区</text>
+        <view class="lg-card-extra" hover-class="lg-press" bindtap="openSites">
+          <text>全部</text>
+          <t-icon name="chevron-right" size="30rpx" color="#095f46" />
+        </view>
+      </view>
+      <view class="lg-card-body">
+        <view wx:if="{{sitesLoading && !sites.length}}">
+          <view class="lg-skel lg-skel-row" />
+          <view class="lg-skel lg-skel-row" />
+        </view>
+        <view wx:elif="{{sitesError && !sites.length}}" class="lg-empty-box">
+          <view class="lg-empty-desc">{{sitesError}}</view>
+          <view class="lg-retry-btn" hover-class="lg-press" bindtap="retrySites">重试</view>
+        </view>
+        <view wx:elif="{{!sites.length}}" class="lg-empty-box">
+          <view class="lg-empty-desc">暂无园区数据</view>
+        </view>
+        <view wx:else class="home-sites">
+          <view
+            wx:for="{{sites}}"
+            wx:key="id"
+            class="home-site-row"
+            hover-class="lg-press"
+            data-id="{{item.id}}"
+            bindtap="openSiteDetail"
+          >
+            <view class="home-site-cover">
+              <image wx:if="{{item.coverImage}}" class="home-site-img" src="{{item.coverImage}}" mode="aspectFill" />
+              <t-icon wx:else name="location" size="40rpx" color="#ffffff" />
+            </view>
+            <view class="lg-grow">
+              <view class="home-site-name lg-ellipsis">{{item.name}}</view>
+              <view class="home-site-addr lg-ellipsis">{{item.addressText}}</view>
+              <view class="home-site-meta">{{item.summaryText}}</view>
+            </view>
+            <text class="lg-chevron">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
   </block>
 </view>

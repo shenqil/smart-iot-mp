@@ -1,0 +1,8 @@
+<view class="lg-bg-layer" aria-hidden="true">
+  <image class="lg-bg-img" src="/assets/liquid-glass-bg.jpg" mode="aspectFill" />
+  <view class="lg-bg-veil" />
+  <view class="lg-orb lg-orb-1" />
+  <view class="lg-orb lg-orb-2" />
+  <view class="lg-orb lg-orb-3" />
+  <view class="lg-orb lg-orb-4" />
+</view>

@@ -1,25 +1,52 @@
 {
   "pages": [
     "pages/login/index",
+    "pages/no-company/index",
     "pages/home/index",
+    "pages/devices/index",
+    "pages/gis/index",
     "pages/profile/index",
     "pages/webview/index"
   ],
   "window": {
     "navigationBarTitleText": "智能物联网",
-    "navigationBarBackgroundColor": "#f3f6f2",
-    "navigationBarTextStyle": "black",
-    "backgroundColor": "#f3f6f2",
-    "backgroundTextStyle": "dark"
+    "navigationBarBackgroundColor": "#054434",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#054434",
+    "backgroundColorTop": "#054434",
+    "backgroundColorBottom": "#04382a",
+    "backgroundTextStyle": "light"
   },
   "tabBar": {
-    "color": "#63786d",
-    "selectedColor": "#16765f",
-    "backgroundColor": "#ffffff",
+    "color": "#637d74",
+    "selectedColor": "#095f46",
+    "backgroundColor": "#f4faf7",
     "borderStyle": "black",
     "list": [
-      { "pagePath": "pages/home/index", "text": "首页" },
-      { "pagePath": "pages/profile/index", "text": "我的" }
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/devices/index",
+        "text": "设备",
+        "iconPath": "assets/tab/devices.png",
+        "selectedIconPath": "assets/tab/devices-active.png"
+      },
+      {
+        "pagePath": "pages/gis/index",
+        "text": "GIS",
+        "iconPath": "assets/tab/gis.png",
+        "selectedIconPath": "assets/tab/gis-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/tab/me.png",
+        "selectedIconPath": "assets/tab/me-active.png"
+      }
     ]
   },
   "style": "v2",

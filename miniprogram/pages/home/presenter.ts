@@ -7,11 +7,12 @@ import {
   type CompanySite,
   type DeviceType,
   type MyCompany,
+  type WeatherData,
 } from '../../services/api'
 
 const ALARM_LEVELS = ['', '紧急', '重要', '警告', '提示']
 
-export const EMPTY_DISTRIBUTION_RING_STYLE = 'background: #e3ebe3'
+export const EMPTY_DISTRIBUTION_RING_STYLE = 'background: rgba(9, 95, 70, 0.12)'
 
 export interface CompanyView {
   companyId: number
@@ -20,6 +21,17 @@ export interface CompanyView {
   initial: string
   meta: string
   role: MyCompany['role']
+}
+
+export interface WeatherView {
+  temp: string
+  weather: string
+  humidityText: string
+  windText: string
+  region: string
+  timeText: string
+  iconName: string
+  tileBg: string
 }
 
 export interface DistributionItem {
@@ -47,6 +59,13 @@ export interface SiteItem {
   summaryText: string
 }
 
+export function getGreeting(): string {
+  const h = new Date().getHours()
+  if (h < 12) return '上午好'
+  if (h < 18) return '下午好'
+  return '晚上好'
+}
+
 export function formatCompanyView(company: MyCompany): CompanyView {
   const role = company.role === 'admin' ? '管理员' : '成员'
   const status = company.status === 'active' ? '正常' : '已停用'
@@ -58,6 +77,52 @@ export function formatCompanyView(company: MyCompany): CompanyView {
     initial: (company.name || '企').slice(0, 1),
     meta: `${role} · ${status} · ${expiry}`,
     role: company.role,
+  }
+}
+
+export function formatWeatherView(data: WeatherData | null | undefined, fallbackSiteName?: string): WeatherView | null {
+  if (!data || typeof data.weather !== 'string' || !data.weather.trim() || !Number.isFinite(data.temperature)) {
+    return null
+  }
+  const text = data.weather.trim()
+  let iconName = 'sunny'
+  let tileBg = 'linear-gradient(150deg, #ffbe4d, #f5821f)'
+  if (/雷/.test(text)) {
+    iconName = 'thunder'
+    tileBg = 'linear-gradient(150deg, #7d6be0, #4b38a8)'
+  } else if (/雪|冰雹/.test(text)) {
+    iconName = 'cloud'
+    tileBg = 'linear-gradient(150deg, #8fd3f4, #4f9ec4)'
+  } else if (/雨/.test(text)) {
+    iconName = 'rain'
+    tileBg = 'linear-gradient(150deg, #4fa8e8, #2266b8)'
+  } else if (/雾|霾|沙|尘/.test(text)) {
+    iconName = 'fog'
+    tileBg = 'linear-gradient(150deg, #9fb4ae, #68807a)'
+  } else if (/多云/.test(text)) {
+    iconName = 'cloud'
+    tileBg = 'linear-gradient(150deg, #56c2f6, #1f8ad8)'
+  } else if (/阴/.test(text)) {
+    iconName = 'cloud'
+    tileBg = 'linear-gradient(150deg, #7fb3c8, #4d7f96)'
+  }
+
+  const region =
+    [data.city, data.district].filter(Boolean).join(' · ') || data.province || fallbackSiteName || '当前位置'
+  const windText = [data.windDirection, data.windPower].filter(Boolean).join(' ')
+  const temp = String(Math.round(data.temperature))
+  const humidityText = Number.isFinite(data.humidity) ? `湿度 ${Math.round(data.humidity)}%` : ''
+  const timeText = data.updateTime ? `${data.stale ? '缓存 · ' : ''}${data.updateTime.slice(-5)} 更新` : ''
+
+  return {
+    temp,
+    weather: text,
+    humidityText,
+    windText,
+    region,
+    timeText,
+    iconName,
+    tileBg,
   }
 }
 

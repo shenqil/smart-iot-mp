@@ -1,18 +1,333 @@
-.home-boot-state {
-  min-height: 60vh;
+.home-top {
+  margin-bottom: 24rpx;
+}
+
+.home-greeting {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2rpx 14rpx rgba(4, 52, 38, 0.42);
+}
+
+.home-brand {
+  margin-top: 4rpx;
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 4rpx 20rpx rgba(4, 52, 38, 0.44);
+}
+
+/* 天气卡片 */
+.home-weather {
+  padding: 26rpx 30rpx;
+}
+
+.home-weather-main {
   display: flex;
+  align-items: center;
+  gap: 22rpx;
+}
+
+.home-weather-tile {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 26rpx;
+}
+
+.home-weather-temp-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-weather-temp-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6rpx;
+}
+
+.home-weather-temp {
+  font-size: 48rpx;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--lg-ink);
+}
+
+.home-weather-unit {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--lg-ink2);
+}
+
+.home-weather-desc {
+  margin-left: 8rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--lg-ink2);
+}
+
+.home-weather-meta {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: var(--lg-muted);
+}
+
+.home-weather-place {
+  flex: none;
+  max-width: 210rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6rpx;
+}
+
+.home-weather-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4rpx;
+  max-width: 100%;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: var(--lg-green);
+}
+
+.home-weather-time {
+  font-size: 20rpx;
+  color: var(--lg-muted);
+}
+
+/* 企业概览 */
+.home-company-name {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: var(--lg-ink);
+}
+
+.home-company-meta {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: var(--lg-ink2);
+}
+
+.home-stale-notice {
+  margin-top: 20rpx;
+  margin-bottom: 0;
+}
+
+.home-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18rpx;
+  margin-top: 26rpx;
+}
+
+.home-metric-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22rpx 12rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.56);
+  border: 2rpx solid rgba(255, 255, 255, 0.72);
+}
+
+.home-metric-num {
+  font-size: 42rpx;
+  font-weight: 800;
+  color: var(--lg-ink);
+  line-height: 1.15;
+}
+
+.home-metric-num.is-alert {
+  color: var(--lg-red);
+}
+
+.home-metric-lab {
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  color: var(--lg-muted);
+}
+
+/* 设备分布 */
+.home-dist {
+  display: flex;
+  align-items: center;
+  gap: 30rpx;
+}
+
+.home-dist-ring {
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 50%;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 24rpx rgba(3, 38, 28, 0.1);
+}
+
+.home-dist-hole {
+  width: 118rpx;
+  height: 118rpx;
+  border-radius: 50%;
+  background: rgba(248, 253, 251, 0.94);
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 
-.home-empty-actions {
+.home-dist-total {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: var(--lg-ink);
+  line-height: 1.1;
+}
+
+.home-dist-unit {
+  font-size: 20rpx;
+  color: var(--lg-muted);
+}
+
+.home-dist-legend {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.home-dist-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  font-size: 25rpx;
+}
+
+.home-dist-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  flex: none;
+}
+
+.home-dist-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--lg-ink);
+  font-weight: 600;
+}
+
+.home-dist-count {
+  font-weight: 800;
+  color: var(--lg-ink);
+}
+
+.home-dist-pct {
+  width: 66rpx;
+  text-align: right;
+  font-size: 22rpx;
+  color: var(--lg-muted);
+}
+
+/* 快捷入口 */
+.home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16rpx;
+}
+
+.home-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  padding: 12rpx 4rpx;
+}
+
+.home-shortcut-label {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: var(--lg-ink2);
+}
+
+/* 告警列表 */
+.home-alarms {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.home-alarm-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.52);
+  border: 2rpx solid rgba(255, 255, 255, 0.68);
+}
+
+.home-alarm-title {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: var(--lg-ink);
+}
+
+.home-alarm-sub {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--lg-muted);
+}
+
+/* 园区列表 */
+.home-sites {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.home-site-row {
   display: flex;
   align-items: center;
   gap: 20rpx;
-  margin-top: 8rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.52);
+  border: 2rpx solid rgba(255, 255, 255, 0.68);
 }
 
-.home-primary-outline {
-  background: var(--h5-primary);
-  color: #ffffff;
+.home-site-cover {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 24rpx;
+  flex: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #0e8a64, #075942);
+}
+
+.home-site-img {
+  width: 100%;
+  height: 100%;
+}
+
+.home-site-name {
+  font-size: 29rpx;
+  font-weight: 800;
+  color: var(--lg-ink);
+}
+
+.home-site-addr {
+  margin-top: 4rpx;
+  font-size: 23rpx;
+  color: var(--lg-muted);
+}
+
+.home-site-meta {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--lg-green);
 }

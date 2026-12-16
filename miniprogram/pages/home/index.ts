@@ -1,38 +1,56 @@
 import {
   fetchDeviceSummary,
   fetchDeviceTypes,
+  fetchIpWeather,
+  fetchMe,
   fetchMyCompanies,
   fetchRecentUnprocessedAlarms,
   fetchSites,
   fetchSiteSummary,
+  fetchSiteWeather,
   fetchUnprocessedAlarmCount,
   formatUnprocessedCount,
   resolveActiveCompany,
+  type CompanySite,
   type DeviceType,
   type MyCompany,
 } from '../../services/api'
-import { openH5, redirectToLogin, requireAuth } from '../../services/navigation'
+import { getNavMetrics } from '../../services/layout'
+import {
+  GIS_TAB_PAGE,
+  openH5,
+  redirectToLogin,
+  redirectToNoCompany,
+  requireAuth,
+} from '../../services/navigation'
 import { clearSessionIfMatches, errorMessage, getSelectedCompanyId, RequestError } from '../../services/session'
-import type { ShortcutKey } from './components/shortcut-grid-card/index'
 import {
   buildDistribution,
   EMPTY_DISTRIBUTION_RING_STYLE,
   formatAlarms,
   formatCompanyView,
   formatSites,
+  formatWeatherView,
+  getGreeting,
   type AlarmItem,
   type CompanyView,
   type DistributionItem,
   type SiteItem,
+  type WeatherView,
 } from './presenter'
 
 Page({
   data: {
+    navTop: 44,
+    navRightPadding: 104,
+    greetingText: getGreeting(),
+    userName: '',
     authorized: false,
     bootLoading: true,
     bootError: '',
-    noCompany: false,
     company: null as CompanyView | null,
+
+    weather: null as WeatherView | null,
 
     summaryLoading: true,
     summaryError: '',
@@ -40,6 +58,7 @@ Page({
     hasSummary: false,
     siteCount: 0,
     deviceCount: 0,
+    alarmCount: 0,
     alarmCountText: '—',
 
     distributionTotal: 0,
@@ -62,12 +81,15 @@ Page({
   deviceTypesCache: [] as DeviceType[],
 
   onLoad() {
+    const { navTop, navRightPadding } = getNavMetrics()
+    this.setData({ navTop, navRightPadding, greetingText: getGreeting() })
     if (this.syncAuth()) {
       void this.loadAll(true)
     }
   },
 
   onShow() {
+    this.setData({ greetingText: getGreeting() })
     if (!this.syncAuth()) return
     const selectedId = getSelectedCompanyId()
     const companyChanged = selectedId !== null && selectedId !== this.loadedCompanyId
@@ -117,25 +139,24 @@ Page({
       this.setData({
         bootLoading: true,
         bootError: '',
-        noCompany: false,
       })
     }
 
     let company: MyCompany | null = null
     try {
-      const companies = await fetchMyCompanies()
+      const [me, companies] = await Promise.all([
+        fetchMe().catch(() => null),
+        fetchMyCompanies(),
+      ])
       if (seq !== this.requestSeq) return
+      if (me) {
+        this.setData({ userName: me.nickname || me.username || '' })
+      }
       company = resolveActiveCompany(companies)
       if (!company) {
         this.activeCompany = null
         this.loadedCompanyId = null
-        this.lastLoadedAt = Date.now()
-        this.setData({
-          bootLoading: false,
-          bootError: '',
-          noCompany: true,
-          company: null,
-        })
+        redirectToNoCompany()
         return
       }
       const companyView = formatCompanyView(company)
@@ -145,7 +166,6 @@ Page({
       this.setData({
         bootLoading: false,
         bootError: '',
-        noCompany: false,
         company: companyView,
         ...(switched
           ? {
@@ -153,6 +173,7 @@ Page({
               summaryLoading: true,
               summaryError: '',
               summaryStale: false,
+              alarmCount: 0,
               alarmCountText: '—',
               distributionTotal: 0,
               distributionRingStyle: EMPTY_DISTRIBUTION_RING_STYLE,
@@ -177,14 +198,53 @@ Page({
     }
 
     const active = company
+    const sitesPromise = this.loadSites(active, seq)
     await Promise.all([
       this.loadSummary(active, seq),
       this.loadAlarmCount(active, seq),
       this.loadAlarms(active, seq),
-      this.loadSites(active, seq),
+      sitesPromise.then((records) => this.loadWeather(records, seq)),
     ])
     if (seq === this.requestSeq) {
       this.lastLoadedAt = Date.now()
+    }
+  },
+
+  async loadWeather(siteRecords: CompanySite[], seq: number) {
+    const fallbackSite = siteRecords.find(
+      (s) =>
+        s.latitude != null &&
+        s.longitude != null &&
+        Number.isFinite(s.latitude) &&
+        Number.isFinite(s.longitude) &&
+        (s.latitude !== 0 || s.longitude !== 0),
+    )
+    try {
+      const data = await fetchIpWeather()
+      if (seq !== this.requestSeq) return
+      const view = formatWeatherView(data, fallbackSite?.name)
+      if (view) {
+        this.setData({ weather: view })
+        return
+      }
+    } catch {
+      // IP 天气失败时尝试按园区坐标兜底
+    }
+    if (fallbackSite && fallbackSite.latitude != null && fallbackSite.longitude != null) {
+      try {
+        const data = await fetchSiteWeather(fallbackSite.latitude, fallbackSite.longitude)
+        if (seq !== this.requestSeq) return
+        const view = formatWeatherView(data, fallbackSite.name)
+        if (view) {
+          this.setData({ weather: view })
+          return
+        }
+      } catch {
+        // 园区天气同样失败，静默隐藏天气卡片
+      }
+    }
+    if (seq === this.requestSeq && this.data.weather !== null) {
+      this.setData({ weather: null })
     }
   },
 
@@ -227,7 +287,10 @@ Page({
     try {
       const count = await fetchUnprocessedAlarmCount(company.companyId, company.role)
       if (seq !== this.requestSeq) return
-      this.setData({ alarmCountText: `${formatUnprocessedCount(count)} 条` })
+      this.setData({
+        alarmCount: count.count ?? 0,
+        alarmCountText: formatUnprocessedCount(count),
+      })
     } catch (error) {
       if (seq !== this.requestSeq) return
       this.handleAuthError(error)
@@ -256,13 +319,13 @@ Page({
     }
   },
 
-  async loadSites(company: MyCompany, seq: number) {
+  async loadSites(company: MyCompany, seq: number): Promise<CompanySite[]> {
     if (!this.data.sites.length) {
       this.setData({ sitesLoading: true, sitesError: '' })
     }
     try {
       const records = await fetchSites(company.companyId, 6, company.role)
-      if (seq !== this.requestSeq) return
+      if (seq !== this.requestSeq) return []
       const items = formatSites(records)
       this.setData({
         sitesLoading: false,
@@ -281,13 +344,15 @@ Page({
           }
         }),
       )
+      return records
     } catch (error) {
-      if (seq !== this.requestSeq) return
-      if (this.handleAuthError(error)) return
+      if (seq !== this.requestSeq) return []
+      if (this.handleAuthError(error)) return []
       this.setData({
         sitesLoading: false,
         sitesError: errorMessage(error),
       })
+      return []
     }
   },
 
@@ -319,58 +384,54 @@ Page({
   },
 
   openDevices() {
-    openH5('devices')
+    openH5('device-list')
   },
 
-  openDeviceType(event: WechatMiniprogram.CustomEvent<{ deviceTypeId: number | null }>) {
-    const deviceTypeId = event.detail?.deviceTypeId
-    if (typeof deviceTypeId === 'number' && Number.isSafeInteger(deviceTypeId) && deviceTypeId > 0) {
-      openH5('devices', { deviceTypeId })
+  openDeviceType(event: WechatMiniprogram.TouchEvent) {
+    const raw = event.currentTarget.dataset.typeId
+    const deviceTypeId = raw === '' || raw === null || raw === undefined ? null : Number(raw)
+    if (deviceTypeId !== null && Number.isSafeInteger(deviceTypeId) && deviceTypeId > 0) {
+      openH5('device-list', { deviceTypeId })
     } else {
-      openH5('devices')
+      openH5('device-list')
     }
   },
 
   openAlarms() {
-    openH5('alarms')
+    openH5('alarm-list', { processed: 'false' })
   },
 
-  openAlarmDetail(event: WechatMiniprogram.CustomEvent<{ id: number | null }>) {
-    const alarmId = event.detail?.id
-    if (typeof alarmId === 'number' && Number.isSafeInteger(alarmId) && alarmId > 0) {
+  openAlarmDetail(event: WechatMiniprogram.TouchEvent) {
+    const alarmId = Number(event.currentTarget.dataset.id)
+    if (Number.isSafeInteger(alarmId) && alarmId > 0) {
       openH5('alarms', { alarmId })
     } else {
-      openH5('alarms')
+      openH5('alarm-list')
     }
   },
 
-  openSiteDetail(event: WechatMiniprogram.CustomEvent<{ id: number | null }>) {
-    const siteId = event.detail?.id
-    if (typeof siteId === 'number' && Number.isSafeInteger(siteId) && siteId > 0) {
+  openSiteDetail(event: WechatMiniprogram.TouchEvent) {
+    const siteId = Number(event.currentTarget.dataset.id)
+    if (Number.isSafeInteger(siteId) && siteId > 0) {
       openH5('sites', { siteId })
     } else {
       openH5('sites')
     }
   },
 
-  handleShortcutTap(event: WechatMiniprogram.CustomEvent<{ key: ShortcutKey }>) {
-    switch (event.detail?.key) {
-      case 'favorites':
-        openH5('devices', { mode: 'favorites' })
-        break
-      case 'recent':
-        openH5('devices', { mode: 'recent' })
-        break
-      case 'map':
-        openH5('map')
-        break
-      case 'operations':
-        openH5('operations')
-        break
-    }
+  openFavorites() {
+    openH5('devices', { mode: 'favorites' })
   },
 
-  goProfile() {
-    wx.switchTab({ url: '/pages/profile/index' })
+  openRecent() {
+    openH5('devices', { mode: 'recent' })
+  },
+
+  openGisTab() {
+    wx.switchTab({ url: GIS_TAB_PAGE })
+  },
+
+  openOperations() {
+    openH5('operations')
   },
 })

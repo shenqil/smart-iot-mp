@@ -1,139 +1,192 @@
-<view wx:if="{{authorized}}" class="mp-page me-page">
-  <view wx:if="{{loading}}" class="me-boot-state">
-    <t-loading theme="circular" size="48rpx" text="正在加载..." layout="vertical" />
+<glass-bg />
+
+<view wx:if="{{authorized}}" class="lg-page me-page" style="padding-top: {{navTop}}px;">
+  <!-- 顶部标题（避让右上角胶囊） -->
+  <view class="me-head" style="padding-right: {{navRightPadding}}px;">
+    <text class="lg-page-title">我的</text>
+    <text class="lg-page-sub">账号与企业设置</text>
   </view>
 
-  <view wx:elif="{{loadError}}" class="mp-card">
-    <view class="mp-card-body">
-      <view class="mp-empty-box">
-        <t-icon name="error-circle" size="72rpx" color="#be514e" />
-        <view class="mp-empty-title">暂时无法加载</view>
-        <view class="mp-empty-desc">{{loadError}}</view>
-        <view class="mp-retry-btn" hover-class="mp-tap-active" bindtap="retryLoad">重新加载</view>
+  <block wx:if="{{loading}}">
+    <view class="lg-card">
+      <view class="lg-card-body">
+        <view class="lg-row">
+          <view class="lg-skel" style="width: 108rpx; height: 108rpx; border-radius: 34rpx; flex: none;" />
+          <view class="lg-grow">
+            <view class="lg-skel lg-skel-line-lg" />
+            <view class="lg-skel lg-skel-line-sm" style="margin-top: 14rpx;" />
+          </view>
+        </view>
+        <view class="lg-skel-grid-3">
+          <view class="lg-skel lg-skel-box" />
+          <view class="lg-skel lg-skel-box" />
+          <view class="lg-skel lg-skel-box" />
+        </view>
+      </view>
+    </view>
+    <view class="lg-card">
+      <view class="lg-card-body">
+        <view class="lg-skel lg-skel-row" />
+        <view class="lg-skel lg-skel-row" />
+      </view>
+    </view>
+  </block>
+
+  <view wx:elif="{{loadError}}" class="lg-card">
+    <view class="lg-card-body">
+      <view class="lg-empty-box">
+        <t-icon name="error-circle" size="72rpx" color="#c23b2e" />
+        <view class="lg-empty-title">暂时无法加载</view>
+        <view class="lg-empty-desc">{{loadError}}</view>
+        <view class="lg-retry-btn" hover-class="lg-press" bindtap="retryLoad">重新加载</view>
       </view>
     </view>
   </view>
 
   <block wx:else>
-    <!-- 1. 个人资料卡片 -->
-    <view class="me-profile">
-      <view class="me-avatar">
-        <image wx:if="{{profile.avatar}}" class="me-avatar-img" src="{{profile.avatar}}" mode="aspectFill" />
-        <t-icon wx:else name="user" size="56rpx" color="#16765f" />
-      </view>
-      <view class="me-profile-text">
-        <text class="me-profile-name">{{profile.displayName}}</text>
-        <text class="me-profile-phone">{{profile.phoneText}}</text>
-      </view>
-      <view class="me-profile-actions">
-        <view class="me-icon-btn me-icon-btn--profile" hover-class="mp-tap-active" bindtap="openEditProfile">
-          <t-icon name="edit" size="40rpx" />
-        </view>
-        <view class="me-icon-btn me-icon-btn--profile" hover-class="mp-tap-active" bindtap="openPasswordSheet">
-          <t-icon name="lock-on" size="40rpx" />
-        </view>
-      </view>
-    </view>
-
-    <!-- 2. 当前企业卡片 -->
-    <view class="mp-card me-company-card">
-      <view class="me-company-body">
-        <view class="me-company-row">
-          <view class="mp-company me-company" hover-class="mp-tap-active" bindtap="openCompanyInfo">
-            <view class="mp-company-mark me-company-mark">
-              <image
-                wx:if="{{currentCompany && currentCompany.logo}}"
-                class="mp-company-mark-img"
-                src="{{currentCompany.logo}}"
-                mode="aspectFill"
-              />
-              <text wx:else>{{currentCompany ? currentCompany.initial : '企'}}</text>
-            </view>
-            <view class="mp-company-info">
-              <text class="me-kicker">当前企业</text>
-              <text class="me-company-name">{{currentCompany ? currentCompany.name : '尚未加入企业'}}</text>
-              <text class="me-company-sub">{{currentCompany ? currentCompany.subtext : '请选择可进入的企业'}}</text>
-            </view>
+    <!-- 1. 个人信息 + 统计概览卡 -->
+    <view class="lg-card">
+      <view class="lg-card-body">
+        <view class="lg-row">
+          <view class="me-avatar">
+            <image wx:if="{{profile.avatar}}" class="me-avatar-img" src="{{profile.avatar}}" mode="aspectFill" />
+            <text wx:else>{{profile.initial}}</text>
           </view>
-          <view class="me-icon-btn" hover-class="mp-tap-active" bindtap="openCompanySwitcher">
-            <t-icon name="swap" size="40rpx" />
+          <view class="lg-grow">
+            <view class="me-name-row">
+              <text class="me-name lg-ellipsis">{{profile.displayName}}</text>
+              <text wx:if="{{currentCompany}}" class="lg-tag lg-tag-success">{{currentCompany.roleText}}</text>
+            </view>
+            <view class="me-company-sub lg-ellipsis">{{currentCompany ? currentCompany.name : '尚未加入企业'}}</view>
+          </view>
+          <view class="lg-card-extra" hover-class="lg-press" bindtap="openEditProfile">
+            <text>编辑资料</text>
+            <t-icon name="chevron-right" size="30rpx" color="#095f46" />
+          </view>
+        </view>
+
+        <view class="me-stats">
+          <view class="me-stat-block" hover-class="lg-press" bindtap="openSites">
+            <text class="me-stat-num">{{siteCountText}}</text>
+            <text class="me-stat-lab">园区</text>
+          </view>
+          <view class="me-stat-block" hover-class="lg-press" bindtap="openDevices">
+            <text class="me-stat-num">{{deviceCountText}}</text>
+            <text class="me-stat-lab">设备</text>
+          </view>
+          <view class="me-stat-block" hover-class="lg-press" bindtap="openPendingAlarms">
+            <text class="me-stat-num {{alarmCount > 0 ? 'is-alert' : ''}}">{{alarmCountText}}</text>
+            <text class="me-stat-lab">待处理告警</text>
           </view>
         </view>
       </view>
     </view>
 
-    <!-- 3. 常用菜单 -->
-    <view class="mp-card">
-      <view class="mp-card-header">
-        <text class="mp-card-title">常用</text>
-      </view>
-      <view class="mp-card-body">
-        <view class="me-menu">
-          <view class="me-menu-item" hover-class="mp-tap-active" bindtap="openFavorites">
-            <view class="me-menu-label">
-              <view class="me-menu-icon">
-                <t-icon name="star" size="40rpx" />
-              </view>
-              <text>我的关注</text>
-            </view>
-            <text class="mp-chevron">›</text>
-          </view>
-          <view class="me-menu-item" hover-class="mp-tap-active" bindtap="openRecent">
-            <view class="me-menu-label">
-              <view class="me-menu-icon">
-                <t-icon name="time" size="40rpx" />
-              </view>
-              <text>最近访问</text>
-            </view>
-            <text class="mp-chevron">›</text>
-          </view>
-          <view class="me-menu-item" hover-class="mp-tap-active" bindtap="openOperations">
-            <view class="me-menu-label">
-              <view class="me-menu-icon">
-                <t-icon name="file-paste" size="40rpx" />
-              </view>
-              <text>操作记录</text>
-            </view>
-            <text class="mp-chevron">›</text>
-          </view>
+    <!-- 2. 业务记录分组卡 -->
+    <view class="lg-card lg-card-tight">
+      <view class="me-list-row" hover-class="lg-press" bindtap="openFavorites">
+        <view class="lg-tile lg-tile-sm" style="background: linear-gradient(150deg, #fb7185, #e11d48);">
+          <t-icon name="heart" size="34rpx" color="#ffffff" />
         </view>
+        <text class="lg-grow me-list-name">我的关注</text>
+        <text class="lg-chevron">›</text>
+      </view>
+      <view class="lg-divider" />
+      <view class="me-list-row" hover-class="lg-press" bindtap="openRecent">
+        <view class="lg-tile lg-tile-sm" style="background: linear-gradient(150deg, #38bdf8, #0284c7);">
+          <t-icon name="time" size="34rpx" color="#ffffff" />
+        </view>
+        <text class="lg-grow me-list-name">最近访问</text>
+        <text class="lg-chevron">›</text>
+      </view>
+      <view class="lg-divider" />
+      <view class="me-list-row" hover-class="lg-press" bindtap="openOperations">
+        <view class="lg-tile lg-tile-sm" style="background: linear-gradient(150deg, #a78bfa, #7c3aed);">
+          <t-icon name="file-paste" size="34rpx" color="#ffffff" />
+        </view>
+        <text class="lg-grow me-list-name">操作记录</text>
+        <text class="lg-chevron">›</text>
+      </view>
+      <view class="lg-divider" />
+      <view class="me-list-row" hover-class="lg-press" bindtap="openAlarms">
+        <view class="lg-tile lg-tile-sm" style="background: linear-gradient(150deg, #fb923c, #ea580c);">
+          <t-icon name="notification" size="34rpx" color="#ffffff" />
+        </view>
+        <text class="lg-grow me-list-name">告警记录</text>
+        <text wx:if="{{alarmCount > 0}}" class="lg-tag lg-tag-danger">{{alarmCountText}} 待处理</text>
+        <text class="lg-chevron">›</text>
+      </view>
+    </view>
+
+    <!-- 3. 企业与安全分组卡 -->
+    <view class="lg-card lg-card-tight">
+      <view class="me-list-row" hover-class="lg-press" bindtap="openCompanyInfo">
+        <view class="lg-tile lg-tile-sm" style="background: linear-gradient(150deg, #34d399, #059669);">
+          <t-icon name="city-15" size="34rpx" color="#ffffff" />
+        </view>
+        <text class="lg-grow me-list-name">企业资料</text>
+        <text class="lg-chevron">›</text>
+      </view>
+      <view class="lg-divider" />
+      <view class="me-list-row" hover-class="lg-press" bindtap="openCompanySwitcher">
+        <view class="lg-tile lg-tile-sm" style="background: linear-gradient(150deg, #2dd4bf, #0d9488);">
+          <t-icon name="swap" size="34rpx" color="#ffffff" />
+        </view>
+        <text class="lg-grow me-list-name">切换企业</text>
+        <text class="me-list-val lg-ellipsis">{{currentCompany ? currentCompany.name : '—'}}</text>
+        <text class="lg-chevron">›</text>
+      </view>
+      <view class="lg-divider" />
+      <view class="me-list-row" hover-class="lg-press" bindtap="openPasswordSheet">
+        <view class="lg-tile lg-tile-sm" style="background: linear-gradient(150deg, #fbbf24, #d97706);">
+          <t-icon name="lock-on" size="34rpx" color="#ffffff" />
+        </view>
+        <text class="lg-grow me-list-name">修改密码</text>
+        <text class="lg-chevron">›</text>
       </view>
     </view>
 
     <!-- 4. 退出登录 -->
-    <view class="me-logout-btn" hover-class="mp-tap-active" bindtap="confirmLogout">
-      <text>{{logoutBusy ? '正在退出...' : '退出登录'}}</text>
-    </view>
+    <button
+      class="lg-btn lg-btn-danger me-logout-btn {{logoutBusy ? 'lg-btn-disabled' : ''}}"
+      disabled="{{logoutBusy}}"
+      hover-class="lg-press"
+      bindtap="confirmLogout"
+    >
+      <t-icon name="logout" size="34rpx" color="#c23b2e" />
+      <text>{{logoutBusy ? '正在退出…' : '退出登录'}}</text>
+    </button>
   </block>
 
   <!-- 切换企业弹层 -->
-  <view wx:if="{{switching}}" class="me-sheet-mask" bindtap="closeCompanySwitcher">
-    <view class="me-sheet" catchtap="noop">
-      <view class="me-sheet-header">
-        <text class="me-sheet-title">切换企业</text>
-        <view class="me-sheet-close" hover-class="mp-tap-active" bindtap="closeCompanySwitcher">关闭</view>
+  <view wx:if="{{switching}}" class="lg-sheet-mask" bindtap="closeCompanySwitcher">
+    <view class="lg-sheet" catchtap="noop">
+      <view class="lg-sheet-header">
+        <text class="lg-sheet-title">切换企业</text>
+        <view class="lg-sheet-close" hover-class="lg-press" bindtap="closeCompanySwitcher">关闭</view>
       </view>
-      <scroll-view class="me-sheet-body" scroll-y>
-        <view wx:if="{{switchingLoading && !companyOptions.length}}" class="mp-loading-box">
-          <t-loading theme="circular" size="40rpx" text="正在获取企业列表..." />
+      <scroll-view class="lg-sheet-body" scroll-y>
+        <view wx:if="{{switchingLoading && !companyOptions.length}}" class="lg-loading-inline">
+          <view class="lg-spinner lg-spinner-sm" />
+          <text class="lg-loading-text">正在获取企业列表…</text>
         </view>
         <view wx:else class="me-company-options">
           <view
             wx:for="{{companyOptions}}"
             wx:key="companyId"
-            class="mp-company me-company-option {{item.current ? 'is-current' : ''}} {{item.disabled ? 'is-disabled' : ''}}"
-            hover-class="{{item.disabled ? '' : 'mp-tap-active'}}"
+            class="me-company-option {{item.current ? 'is-current' : ''}} {{item.disabled ? 'is-disabled' : ''}}"
+            hover-class="{{item.disabled ? '' : 'lg-press'}}"
             data-id="{{item.companyId}}"
             data-disabled="{{item.disabled}}"
             bindtap="chooseCompany"
           >
-            <view class="mp-company-mark">
-              <image wx:if="{{item.logo}}" class="mp-company-mark-img" src="{{item.logo}}" mode="aspectFill" />
+            <view class="me-company-mark">
+              <image wx:if="{{item.logo}}" class="me-company-mark-img" src="{{item.logo}}" mode="aspectFill" />
               <text wx:else>{{item.initial}}</text>
             </view>
-            <view class="mp-company-info">
-              <text class="mp-company-name">{{item.name}}</text>
-              <text class="mp-company-meta">{{item.subtext}}</text>
+            <view class="lg-grow">
+              <view class="me-option-name lg-ellipsis">{{item.name}}</view>
+              <view class="me-option-meta lg-ellipsis">{{item.subtext}}</view>
             </view>
             <text class="me-company-state {{item.disabled ? 'is-muted' : ''}}">{{item.stateText}}</text>
           </view>
@@ -144,16 +197,16 @@
   </view>
 
   <!-- 修改密码弹层 -->
-  <view wx:if="{{passwordSheetVisible}}" class="me-sheet-mask" bindtap="closePasswordSheet">
-    <view class="me-sheet" catchtap="noop">
-      <view class="me-sheet-header">
-        <text class="me-sheet-title">修改密码</text>
-        <view class="me-sheet-close" hover-class="mp-tap-active" bindtap="closePasswordSheet">关闭</view>
+  <view wx:if="{{passwordSheetVisible}}" class="lg-sheet-mask" bindtap="closePasswordSheet">
+    <view class="lg-sheet" catchtap="noop">
+      <view class="lg-sheet-header">
+        <text class="lg-sheet-title">修改密码</text>
+        <view class="lg-sheet-close" hover-class="lg-press" bindtap="closePasswordSheet">关闭</view>
       </view>
-      <view class="me-sheet-body">
-        <view wx:if="{{passwordError}}" class="me-pwd-error">
-          <t-icon name="error-circle" size="32rpx" color="#b91c1c" />
-          <text class="me-pwd-error-text">{{passwordError}}</text>
+      <view class="lg-sheet-body">
+        <view wx:if="{{passwordError}}" class="lg-notice lg-notice-danger">
+          <t-icon name="error-circle" size="32rpx" color="#991b1b" />
+          <text class="lg-grow">{{passwordError}}</text>
         </view>
 
         <view class="me-field">
@@ -194,16 +247,14 @@
           />
         </view>
 
-        <view class="me-pwd-submit">
-          <t-button
-            theme="primary"
-            size="large"
-            block
-            loading="{{passwordBusy}}"
-            disabled="{{passwordBusy}}"
-            bind:tap="submitPassword"
-          >修改密码</t-button>
-        </view>
+        <button
+          class="lg-btn lg-btn-primary me-pwd-submit {{passwordBusy ? 'lg-btn-disabled' : ''}}"
+          disabled="{{passwordBusy}}"
+          hover-class="lg-press"
+          bindtap="submitPassword"
+        >
+          {{passwordBusy ? '提交中…' : '确认修改'}}
+        </button>
       </view>
     </view>
   </view>

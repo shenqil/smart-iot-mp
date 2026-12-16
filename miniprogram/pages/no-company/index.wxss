@@ -1,0 +1,16 @@
+.no-company-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.no-company-card {
+  padding: 28rpx 20rpx;
+}
+
+.no-company-actions {
+  width: 100%;
+  margin-top: 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}

@@ -3,9 +3,15 @@ import { API_ORIGIN } from '../config'
 const storageKey = 'smart-iot.session'
 const companyStorageKey = 'smart-iot.companyId'
 
+/** 后端默认 7 天令牌有效期，用于老会话缺少 issuedAt 时的回退推算 */
+export const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000
+/** 令牌超过 24 小时后在打开小程序时静默换新 */
+export const TOKEN_REFRESH_THRESHOLD_MS = 24 * 60 * 60 * 1000
+
 export interface Session {
   token: string
   expiresAt: string
+  issuedAt?: number
 }
 
 export function clearSession() {
@@ -13,14 +19,31 @@ export function clearSession() {
   wx.removeStorageSync(companyStorageKey)
 }
 
-export function saveSession(token: string, expiresAt: string) {
-  wx.setStorageSync(storageKey, { token, expiresAt: expiresAt ?? '' })
+export function saveSession(token: string, expiresAt: string, issuedAt = Date.now()) {
+  wx.setStorageSync(storageKey, { token, expiresAt: expiresAt ?? '', issuedAt })
 }
 
 export function getSession(): Session | null {
   const session = wx.getStorageSync<Session | null>(storageKey)
   if (!session?.token) return null
   return session
+}
+
+export function effectiveIssuedAt(session: Session | null): number | null {
+  if (!session) return null
+  if (typeof session.issuedAt === 'number' && Number.isFinite(session.issuedAt) && session.issuedAt > 0) {
+    return session.issuedAt
+  }
+  if (!session.expiresAt) return null
+  const exp = Date.parse(session.expiresAt)
+  return Number.isFinite(exp) ? exp - TOKEN_TTL_MS : null
+}
+
+export function shouldRefreshToken(session: Session | null, now = Date.now()): boolean {
+  if (!session?.token) return false
+  const issued = effectiveIssuedAt(session)
+  if (issued === null) return false
+  return now - issued >= TOKEN_REFRESH_THRESHOLD_MS
 }
 
 export function getSelectedCompanyId(): number | null {
@@ -126,12 +149,51 @@ export async function verifySession(): Promise<boolean> {
   }
 }
 
+export type RefreshResult = 'skipped' | 'refreshed' | 'expired' | 'failed'
+
+let refreshPromise: Promise<RefreshResult> | null = null
+
+/** 每次打开小程序时检查：已登录且 token 签发超过 24 小时则静默换新，否则忽略 */
+export function refreshTokenIfNeeded(): Promise<RefreshResult> {
+  if (refreshPromise) return refreshPromise
+  const session = getSession()
+  if (!shouldRefreshToken(session) || !session) {
+    return Promise.resolve('skipped')
+  }
+  const prevToken = session.token
+  const task = (async (): Promise<RefreshResult> => {
+    try {
+      const res = await apiRequest<{ token?: string; expiresAt?: string }>('POST', '/api/v1/auth/refresh', {
+        data: {},
+        token: prevToken,
+        timeout: 8000,
+      })
+      if (!res?.token) return 'failed'
+      // 防止续期请求在途时用户已退出或切换账号，误将旧会话写回
+      if (getSession()?.token === prevToken) {
+        saveSession(res.token, res.expiresAt ?? '', Date.now())
+      }
+      return 'refreshed'
+    } catch (error) {
+      if (error instanceof RequestError && error.status === 401) {
+        clearSessionIfMatches(error.requestToken ?? prevToken)
+        return 'expired'
+      }
+      return 'failed'
+    }
+  })().finally(() => {
+    refreshPromise = null
+  })
+  refreshPromise = task
+  return task
+}
+
 export async function signIn(username: string, password: string) {
   const { token, expiresAt } = await apiRequest<Session>('POST', '/api/v1/auth/login', {
     data: { username, password },
   })
   if (!token) throw new Error('登录响应无效')
-  saveSession(token, expiresAt ?? '')
+  saveSession(token, expiresAt ?? '', Date.now())
 }
 
 export async function signOut() {

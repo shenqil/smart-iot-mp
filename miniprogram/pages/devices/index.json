@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "设备",
+  "navigationBarBackgroundColor": "#054434",
+  "navigationBarTextStyle": "white",
+  "backgroundColorTop": "#054434",
+  "backgroundColorBottom": "#04382a",
+  "usingComponents": {
+    "glass-bg": "/components/glass-bg/index"
+  }
+}

@@ -1,0 +1,87 @@
+.lg-bg-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(165deg, #054434 0%, #0a6b4f 45%, #55c4a6 100%);
+}
+
+.lg-bg-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lg-bg-veil {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(900rpx 600rpx at 15% -10%, rgba(47, 191, 143, 0.25), transparent 60%),
+    linear-gradient(180deg, rgba(4, 56, 42, 0.24) 0%, rgba(4, 56, 42, 0.08) 45%, rgba(4, 56, 42, 0.2) 100%);
+}
+
+.lg-orb {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.lg-orb-1 {
+  width: 560rpx;
+  height: 560rpx;
+  right: -200rpx;
+  top: -150rpx;
+  background: radial-gradient(
+    circle at 35% 35%,
+    rgba(255, 196, 110, 0.72),
+    rgba(255, 140, 66, 0.32) 55%,
+    transparent 72%
+  );
+}
+
+.lg-orb-2 {
+  width: 620rpx;
+  height: 620rpx;
+  left: -260rpx;
+  top: 26%;
+  background: radial-gradient(
+    circle at 40% 40%,
+    rgba(94, 234, 212, 0.65),
+    rgba(20, 184, 166, 0.28) 55%,
+    transparent 72%
+  );
+}
+
+.lg-orb-3 {
+  width: 520rpx;
+  height: 520rpx;
+  right: -220rpx;
+  top: 58%;
+  background: radial-gradient(
+    circle at 40% 40%,
+    rgba(190, 242, 100, 0.56),
+    rgba(101, 163, 13, 0.22) 55%,
+    transparent 72%
+  );
+}
+
+.lg-orb-4 {
+  width: 460rpx;
+  height: 460rpx;
+  left: -170rpx;
+  bottom: -140rpx;
+  background: radial-gradient(
+    circle at 40% 40%,
+    rgba(125, 211, 252, 0.56),
+    rgba(14, 165, 233, 0.22) 55%,
+    transparent 72%
+  );
+}

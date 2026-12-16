@@ -1,93 +1,97 @@
-<view class="login-page">
-  <view wx:if="{{checking}}" class="login-checking">
-    <t-loading theme="circular" size="48rpx" text="正在进入..." layout="vertical" />
+<glass-bg />
+
+<view class="lg-page login-page" style="padding-top: {{navTop + 16}}px;">
+  <view wx:if="{{checking}}" class="lg-boot-state">
+    <view class="lg-loading-pill">
+      <view class="lg-spinner" />
+      <text class="lg-loading-text">正在验证登录状态…</text>
+    </view>
   </view>
-  <view wx:else class="login-content">
-    <view class="login-art" aria-hidden="true">
-      <view class="login-art-wave"></view>
-      <text class="login-art-tagline">SMART IOT · CONNECTED LIFE</text>
+
+  <view wx:else class="login-wrap">
+    <view class="login-brand">
+      <view class="login-brand-mark">
+        <t-icon name="eco" size="56rpx" color="#ffffff" />
+      </view>
+      <view>
+        <view class="login-brand-name">智能物联网</view>
+        <view class="login-brand-en">SMART IOT · CONNECTED LIFE</view>
+      </view>
     </view>
 
-    <view class="login-title">掌握每一份生长</view>
-    <view class="login-intro">登录智能物联网，随时查看园区与设备</view>
-
-    <view wx:if="{{error}}" class="login-error" role="alert">
-      <t-icon name="error-circle" size="34rpx" class="login-error-icon" />
-      <text class="login-error-text">{{error}}</text>
+    <view class="login-hero">
+      <text class="login-h1">掌握每一份\n生长</text>
+      <text class="login-lede">登录智能物联网，随时查看园区与设备</text>
     </view>
 
-    <view class="login-form">
-      <view class="form-item">
-        <view class="form-label">用户名</view>
-        <view class="input-box {{focusedField === 'username' ? 'is-focused' : ''}}">
-          <view class="input-prefix">
-            <t-icon name="user" size="40rpx" />
-          </view>
+    <view class="lg-card login-card">
+      <view wx:if="{{error}}" class="lg-notice lg-notice-danger">
+        <t-icon name="error-circle" size="34rpx" color="#991b1b" />
+        <text class="lg-grow">{{error}}</text>
+      </view>
+
+      <view class="login-field">
+        <text class="login-label">用户名</text>
+        <view class="login-input-wrap {{focusedField === 'username' ? 'is-focused' : ''}}">
+          <t-icon name="user" size="38rpx" color="#095f46" />
           <input
-            class="input-control"
+            class="login-input"
+            type="text"
             value="{{username}}"
-            placeholder="请输入用户名"
-            placeholder-class="input-placeholder"
-            confirm-type="next"
             focus="{{usernameFocus}}"
+            placeholder="请输入用户名"
+            placeholder-class="login-placeholder"
+            confirm-type="next"
             bindinput="onUsernameInput"
             bindfocus="onUsernameFocus"
             bindblur="onUsernameBlur"
             bindconfirm="focusPassword"
           />
-          <view
-            wx:if="{{username}}"
-            class="input-action"
-            hover-class="input-action--active"
-            aria-label="清除内容"
-            catchtap="clearUsername"
-          >
-            <t-icon name="close-circle-filled" size="36rpx" />
+          <view wx:if="{{username}}" class="login-clear" hover-class="lg-press" bindtap="clearUsername">
+            <t-icon name="close" size="26rpx" color="#4b6e63" />
           </view>
         </view>
       </view>
 
-      <view class="form-item">
-        <view class="form-label">密码</view>
-        <view class="input-box {{focusedField === 'password' ? 'is-focused' : ''}}">
-          <view class="input-prefix">
-            <t-icon name="lock-on" size="40rpx" />
-          </view>
+      <view class="login-field">
+        <text class="login-label">密码</text>
+        <view class="login-input-wrap {{focusedField === 'password' ? 'is-focused' : ''}}">
+          <t-icon name="lock-on" size="38rpx" color="#095f46" />
           <input
-            class="input-control"
-            value="{{password}}"
+            class="login-input"
+            type="text"
             password="{{!showPassword}}"
-            placeholder="请输入密码"
-            placeholder-class="input-placeholder"
-            confirm-type="done"
+            value="{{password}}"
             focus="{{passwordFocus}}"
+            placeholder="请输入密码"
+            placeholder-class="login-placeholder"
+            confirm-type="done"
             bindinput="onPasswordInput"
             bindfocus="onPasswordFocus"
             bindblur="onPasswordBlur"
             bindconfirm="submit"
           />
-          <view
-            class="input-action"
-            hover-class="input-action--active"
-            aria-label="{{showPassword ? '隐藏密码' : '显示密码'}}"
-            catchtap="togglePassword"
-          >
-            <t-icon name="{{showPassword ? 'browse-off' : 'browse'}}" size="40rpx" />
+          <view class="login-eye" hover-class="lg-press" bindtap="togglePassword">
+            <t-icon name="{{showPassword ? 'browse-off' : 'browse'}}" size="38rpx" color="#4b6e63" />
           </view>
         </view>
       </view>
 
-      <view class="login-submit-wrap">
-        <t-button
-          theme="primary"
-          size="large"
-          block
-          loading="{{busy}}"
-          disabled="{{busy}}"
-          t-class="login-submit-btn"
-          bind:tap="submit"
-        >登录</t-button>
+      <view class="login-meta-row">
+        <text class="login-keep">7 天免密保持登录</text>
+        <text class="login-forgot" hover-class="lg-press" bindtap="showForgotTip">忘记密码？</text>
       </view>
+
+      <button
+        class="lg-btn lg-btn-primary login-submit {{busy ? 'lg-btn-disabled' : ''}}"
+        disabled="{{busy}}"
+        hover-class="lg-press"
+        bindtap="submit"
+      >
+        {{busy ? '登录中…' : '登 录'}}
+      </button>
     </view>
+
+    <view class="login-footer">智能物联网 · 农业园区数字化管理平台</view>
   </view>
 </view>

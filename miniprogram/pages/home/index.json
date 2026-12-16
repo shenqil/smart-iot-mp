@@ -1,13 +1,12 @@
 {
-  "navigationBarTitleText": "首页",
+  "navigationStyle": "custom",
+  "navigationBarTextStyle": "white",
   "enablePullDownRefresh": true,
+  "backgroundTextStyle": "light",
+  "backgroundColorTop": "#054434",
   "usingComponents": {
+    "glass-bg": "/components/glass-bg/index",
     "t-icon": "tdesign-miniprogram/icon/icon",
-    "t-loading": "tdesign-miniprogram/loading/loading",
-    "overview-card": "./components/overview-card/index",
-    "distribution-card": "./components/distribution-card/index",
-    "alarm-list-card": "./components/alarm-list-card/index",
-    "shortcut-grid-card": "./components/shortcut-grid-card/index",
-    "site-list-section": "./components/site-list-section/index"
+    "t-loading": "tdesign-miniprogram/loading/loading"
   }
 }

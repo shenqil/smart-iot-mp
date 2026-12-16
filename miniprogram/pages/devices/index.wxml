@@ -1,0 +1,13 @@
+<web-view wx:if="{{url}}" src="{{url}}" binderror="onLoadError"></web-view>
+<block wx:elif="{{error}}">
+  <glass-bg />
+  <view class="lg-page">
+    <view class="lg-card">
+      <view class="lg-empty-box">
+        <view class="lg-empty-title">加载失败</view>
+        <view class="lg-empty-desc">{{error}}</view>
+        <button class="lg-btn lg-btn-primary" style="margin-top: 24rpx;" hover-class="lg-press" bindtap="retry">重试</button>
+      </view>
+    </view>
+  </view>
+</block>

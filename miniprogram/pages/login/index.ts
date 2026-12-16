@@ -1,10 +1,26 @@
-import { HOME_PAGE, h5Page, isDestination, type Destination } from '../../services/navigation'
-import { clearSession, errorMessage, getSession, signIn, verifySession } from '../../services/session'
+import { fetchMyCompanies, resolveActiveCompany } from '../../services/api'
+import { getNavMetrics } from '../../services/layout'
+import {
+  HOME_PAGE,
+  h5Page,
+  isDestination,
+  redirectToNoCompany,
+  type Destination,
+} from '../../services/navigation'
+import {
+  clearSession,
+  errorMessage,
+  getSession,
+  refreshTokenIfNeeded,
+  signIn,
+  verifySession,
+} from '../../services/session'
 
 type FieldName = '' | 'username' | 'password'
 
 Page({
   data: {
+    navTop: 44,
     checking: true,
     username: '',
     password: '',
@@ -18,6 +34,8 @@ Page({
   },
 
   async onLoad({ target, reason }) {
+    const { navTop } = getNavMetrics()
+    this.setData({ navTop })
     if (isDestination(target)) this.setData({ target })
     if (reason === 'expired' || reason === 'unauthorized') {
       clearSession()
@@ -31,16 +49,34 @@ Page({
       this.setData({ checking: false })
       return
     }
+    const refreshResult = await refreshTokenIfNeeded()
+    if (refreshResult === 'expired') {
+      this.setData({
+        checking: false,
+        error: '登录已过期，请重新登录',
+      })
+      return
+    }
     const valid = await verifySession()
     if (valid) {
-      this.finish()
+      await this.finish()
     } else {
       this.setData({ checking: false })
     }
   },
 
-  finish() {
+  async finish() {
     const { target } = this.data
+    try {
+      const companies = await fetchMyCompanies()
+      const active = resolveActiveCompany(companies)
+      if (!active) {
+        redirectToNoCompany()
+        return
+      }
+    } catch {
+      // 网络短暂波动时仍进入首页，由首页处理重试
+    }
     wx.switchTab({
       url: HOME_PAGE,
       success() {
@@ -87,6 +123,10 @@ Page({
     this.setData({ passwordFocus: true })
   },
 
+  showForgotTip() {
+    wx.showToast({ title: '请联系企业管理员重置密码', icon: 'none' })
+  },
+
   async submit() {
     if (this.data.busy) return
     const username = this.data.username.trim()
@@ -102,7 +142,7 @@ Page({
     this.setData({ busy: true, error: '' })
     try {
       await signIn(username, password)
-      this.finish()
+      await this.finish()
     } catch (error) {
       this.setData({ error: errorMessage(error) })
     } finally {
