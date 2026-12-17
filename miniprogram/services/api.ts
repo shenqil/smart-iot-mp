@@ -2,6 +2,7 @@ import {
   apiRequest,
   getSelectedCompanyId,
   saveSession,
+  type Session,
   setSelectedCompanyId,
 } from './session'
 
@@ -133,13 +134,13 @@ export async function fetchMyCompanies(): Promise<MyCompany[]> {
 }
 
 export async function updatePassword(oldPassword: string, newPassword: string): Promise<Profile | null> {
-  const result = await apiRequest<{ token: string; expiresAt: string; user?: Profile }>(
+  const result = await apiRequest<Session & { user?: Profile }>(
     'PUT',
     '/api/v1/auth/me/password',
     { data: { oldPassword, newPassword } },
   )
   if (result.token) {
-    saveSession(result.token, result.expiresAt ?? '')
+    saveSession(result)
   }
   return result.user ?? null
 }

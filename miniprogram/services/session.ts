@@ -1,5 +1,6 @@
 import { API_ORIGIN } from '../config'
 
+const clientType = 'miniprogram'
 const storageKey = 'smart-iot.session'
 const companyStorageKey = 'smart-iot.companyId'
 
@@ -9,6 +10,7 @@ export const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000
 export const TOKEN_REFRESH_THRESHOLD_MS = 24 * 60 * 60 * 1000
 
 export interface Session {
+  clientType: string
   token: string
   expiresAt: string
   issuedAt?: number
@@ -19,13 +21,20 @@ export function clearSession() {
   wx.removeStorageSync(companyStorageKey)
 }
 
-export function saveSession(token: string, expiresAt: string, issuedAt = Date.now()) {
-  wx.setStorageSync(storageKey, { token, expiresAt: expiresAt ?? '', issuedAt })
+export function saveSession({ token, expiresAt, clientType: returnedType }: Session) {
+  if (!token || returnedType !== clientType) throw new Error('小程序登录响应无效')
+  const issuedAt = Date.now()
+  wx.setStorageSync(storageKey, { clientType, token, expiresAt: expiresAt ?? '', issuedAt })
 }
 
 export function getSession(): Session | null {
   const session = wx.getStorageSync<Session | null>(storageKey)
   if (!session?.token) return null
+  // 旧版本登录默认签发 Web 令牌，不能继续续期。
+  if (session.clientType !== clientType) {
+    clearSession()
+    return null
+  }
   return session
 }
 
@@ -163,7 +172,7 @@ export function refreshTokenIfNeeded(): Promise<RefreshResult> {
   const prevToken = session.token
   const task = (async (): Promise<RefreshResult> => {
     try {
-      const res = await apiRequest<{ token?: string; expiresAt?: string }>('POST', '/api/v1/auth/refresh', {
+      const res = await apiRequest<Session>('POST', '/api/v1/auth/refresh', {
         data: {},
         token: prevToken,
         timeout: 8000,
@@ -171,7 +180,7 @@ export function refreshTokenIfNeeded(): Promise<RefreshResult> {
       if (!res?.token) return 'failed'
       // 防止续期请求在途时用户已退出或切换账号，误将旧会话写回
       if (getSession()?.token === prevToken) {
-        saveSession(res.token, res.expiresAt ?? '', Date.now())
+        saveSession(res)
       }
       return 'refreshed'
     } catch (error) {
@@ -189,11 +198,10 @@ export function refreshTokenIfNeeded(): Promise<RefreshResult> {
 }
 
 export async function signIn(username: string, password: string) {
-  const { token, expiresAt } = await apiRequest<Session>('POST', '/api/v1/auth/login', {
-    data: { username, password },
+  const result = await apiRequest<Session>('POST', '/api/v1/auth/login', {
+    data: { username, password, clientType },
   })
-  if (!token) throw new Error('登录响应无效')
-  saveSession(token, expiresAt ?? '', Date.now())
+  saveSession(result)
 }
 
 export async function signOut() {
