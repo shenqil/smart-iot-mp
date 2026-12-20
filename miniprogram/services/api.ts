@@ -101,6 +101,37 @@ export interface DeviceType {
   sort: number
 }
 
+export interface AppDevice {
+  deviceSn: string
+  name: string
+  deviceTypeId: number | null
+  online: boolean
+  onlineState: 'online' | 'offline' | 'fault'
+  status: 'active' | 'inactive'
+  coverImage?: string
+  description?: string
+  sensorChannels?: number
+  relayChannels?: number
+}
+
+export interface AppDeviceFilters {
+  siteId?: number
+  deviceTypeId?: number
+  capability?: 'sensor' | 'relay' | 'camera'
+  hasAlarm?: boolean
+  keyword?: string
+  page?: number
+  pageSize?: number
+  sort?: string
+}
+
+export interface AppDevicePage {
+  page: number
+  pageSize: number
+  totalCount: number
+  records: AppDevice[]
+}
+
 interface PageResult<T> {
   page: number
   pageSize: number
@@ -182,6 +213,58 @@ export async function fetchSites(
     headers: companyHeaders(companyId, role),
   })
   return page.records ?? []
+}
+
+export async function fetchAllSites(
+  companyId: number,
+  role?: MyCompany['role'],
+  maxPages = 10,
+): Promise<CompanySite[]> {
+  const pageSize = 100
+  const all: CompanySite[] = []
+  for (let page = 1; page <= maxPages; page++) {
+    const query = buildQuery({ page, pageSize, sort: 'name' })
+    const res = await apiRequest<PageResult<CompanySite>>('GET', `/api/v1/app/sites${query}`, {
+      headers: companyHeaders(companyId, role),
+    })
+    const records = res.records ?? []
+    const effectivePageSize = res.pageSize || pageSize
+    all.push(...records)
+    if (
+      records.length === 0 ||
+      res.page * effectivePageSize >= res.totalCount ||
+      records.length < effectivePageSize
+    ) {
+      break
+    }
+  }
+  return all
+}
+
+export async function fetchDevices(
+  companyId: number,
+  filters: AppDeviceFilters = {},
+  role?: MyCompany['role'],
+): Promise<AppDevicePage> {
+  const query = buildQuery({
+    page: filters.page ?? 1,
+    pageSize: filters.pageSize ?? 20,
+    sort: filters.sort ?? 'name',
+    siteId: filters.siteId,
+    deviceTypeId: filters.deviceTypeId,
+    capability: filters.capability,
+    hasAlarm: filters.hasAlarm ? 'true' : undefined,
+    keyword: filters.keyword?.trim() || undefined,
+  })
+  const res = await apiRequest<PageResult<AppDevice>>('GET', `/api/v1/app/devices${query}`, {
+    headers: companyHeaders(companyId, role),
+  })
+  return {
+    page: res.page ?? filters.page ?? 1,
+    pageSize: res.pageSize ?? filters.pageSize ?? 20,
+    totalCount: res.totalCount ?? 0,
+    records: res.records ?? [],
+  }
 }
 
 export function fetchSiteSummary(

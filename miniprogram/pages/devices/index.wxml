@@ -1,13 +1,265 @@
-<web-view wx:if="{{url}}" src="{{url}}" binderror="onLoadError"></web-view>
-<block wx:elif="{{error}}">
-  <glass-bg />
-  <view class="lg-page">
+<page-meta page-style="overflow: {{siteSheetVisible || filterSheetVisible ? 'hidden' : 'visible'}};" />
+<glass-bg />
+
+<view wx:if="{{authorized}}" class="lg-page dev-page" style="padding-top: {{navTop}}px;">
+  <!-- 顶部标题（避让右上角胶囊） -->
+  <view class="dev-head" style="padding-right: {{navRightPadding}}px;">
+    <text class="lg-page-title">设备</text>
+    <text class="lg-page-sub">{{subtitleText}}</text>
+  </view>
+
+  <!-- 首屏骨架屏 -->
+  <block wx:if="{{bootLoading}}">
     <view class="lg-card">
+      <view class="lg-card-body">
+        <view class="lg-skel lg-skel-row" />
+        <view class="lg-skel lg-skel-row" />
+        <view class="lg-skel lg-skel-row" />
+        <view class="lg-skel lg-skel-row" />
+      </view>
+    </view>
+  </block>
+
+  <!-- 首屏异常 -->
+  <view wx:elif="{{bootError}}" class="lg-card">
+    <view class="lg-card-body">
       <view class="lg-empty-box">
-        <view class="lg-empty-title">加载失败</view>
-        <view class="lg-empty-desc">{{error}}</view>
-        <button class="lg-btn lg-btn-primary" style="margin-top: 24rpx;" hover-class="lg-press" bindtap="retry">重试</button>
+        <t-icon name="error-circle" size="72rpx" color="#c23b2e" />
+        <view class="lg-empty-title">暂时无法加载</view>
+        <view class="lg-empty-desc">{{bootError}}</view>
+        <view class="lg-retry-btn" hover-class="lg-press" bindtap="retryBootstrap">重新加载</view>
       </view>
     </view>
   </view>
-</block>
+
+  <!-- 主内容区 -->
+  <block wx:else>
+    <!-- 搜索 + 园区切换 + 筛选 -->
+    <view class="dev-searchbar">
+      <view class="dev-searchbox">
+        <t-icon name="search" size="32rpx" color="#4b6e63" />
+        <input
+          class="dev-search-input"
+          value="{{search}}"
+          placeholder="{{searchPlaceholder}}"
+          placeholder-class="dev-search-placeholder"
+          confirm-type="search"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchConfirm"
+        />
+        <view wx:if="{{search}}" class="dev-search-clear" hover-class="lg-press" bindtap="clearSearch">
+          <t-icon name="close" size="24rpx" color="#4b6e63" />
+        </view>
+      </view>
+
+      <view wx:if="{{sitesError}}" class="dev-site-btn" hover-class="lg-press" bindtap="retrySites">
+        <text class="dev-site-btn-text">园区重试</text>
+      </view>
+      <view wx:elif="{{hasSites}}" class="dev-site-btn" hover-class="lg-press" bindtap="openSiteSheet">
+        <text class="dev-site-btn-text lg-ellipsis">{{currentSiteName || '全部园区'}}</text>
+        <t-icon name="caret-down-small" size="28rpx" color="#095f46" />
+      </view>
+
+      <view class="dev-filter-btn" hover-class="lg-press" bindtap="openFilterSheet">
+        <t-icon name="filter" size="34rpx" color="#095f46" />
+        <view wx:if="{{hasActiveModalFilters}}" class="dev-filter-dot" />
+      </view>
+    </view>
+
+    <!-- 园区计数与当前筛选标签 -->
+    <view class="dev-summary-row">
+      <text class="dev-count-line lg-ellipsis">{{countLineText}}</text>
+      <view wx:if="{{activeFilterText}}" class="dev-active-chip" hover-class="lg-press" bindtap="clearFilters">
+        <text>{{activeFilterText}}</text>
+        <t-icon name="close" size="24rpx" color="#ffffff" />
+      </view>
+    </view>
+
+    <!-- 列表加载骨架 -->
+    <view wx:if="{{listLoading && !devices.length}}" class="lg-card">
+      <view class="lg-card-body">
+        <view class="lg-skel lg-skel-row" />
+        <view class="lg-skel lg-skel-row" />
+        <view class="lg-skel lg-skel-row" />
+        <view class="lg-skel lg-skel-row" />
+      </view>
+    </view>
+
+    <!-- 列表加载失败 -->
+    <view wx:elif="{{listError && !devices.length}}" class="lg-card">
+      <view class="lg-card-body">
+        <view class="lg-empty-box">
+          <t-icon name="error-circle" size="72rpx" color="#c23b2e" />
+          <view class="lg-empty-title">加载设备失败</view>
+          <view class="lg-empty-desc">{{listError}}</view>
+          <view class="lg-retry-btn" hover-class="lg-press" bindtap="retryList">重试</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 设备列表 -->
+    <block wx:elif="{{devices.length}}">
+      <view class="lg-card dev-list-card">
+        <block wx:for="{{devices}}" wx:key="deviceSn">
+          <view wx:if="{{index > 0}}" class="lg-divider" />
+          <view class="dev-row">
+            <view
+              class="dev-row-main"
+              hover-class="lg-press"
+              data-sn="{{item.deviceSn}}"
+              data-name="{{item.name}}"
+              bindtap="openDeviceDetail"
+            >
+              <view class="lg-tile lg-tile-sm" style="background: {{item.tileBg}};">
+                <t-icon name="{{item.iconName}}" size="34rpx" color="#ffffff" />
+              </view>
+              <view class="lg-grow">
+                <view class="dev-name lg-ellipsis">{{item.name}}</view>
+                <view class="dev-sub lg-ellipsis">{{item.subtext}}</view>
+              </view>
+            </view>
+
+            <view class="dev-row-right">
+              <view class="dev-status-tag dev-status-{{item.statusTone}}">
+                <view wx:if="{{item.statusTone !== 'fault'}}" class="dev-status-dot" />
+                <text>{{item.statusText}}</text>
+              </view>
+              <text wx:if="{{item.inactive}}" class="lg-tag lg-tag-warning">停用</text>
+              <view
+                class="dev-fav-btn"
+                hover-class="lg-press"
+                data-index="{{index}}"
+                data-sn="{{item.deviceSn}}"
+                data-name="{{item.name}}"
+                bindtap="toggleFavorite"
+              >
+                <t-icon
+                  name="{{item.favorite ? 'heart-filled' : 'heart'}}"
+                  size="36rpx"
+                  color="{{item.favorite ? '#e2483a' : '#4b6e63'}}"
+                />
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+
+      <!-- 底部分页状态 -->
+      <view class="dev-footer">
+        <view wx:if="{{loadMoreError}}" class="dev-footer-error">
+          <text class="lg-grow">{{loadMoreError}}</text>
+          <view class="dev-footer-retry" hover-class="lg-press" bindtap="loadMore">重试</view>
+        </view>
+        <view wx:elif="{{loadingMore}}" class="lg-loading-inline">
+          <view class="lg-spinner lg-spinner-sm" />
+          <text class="dev-nomore">正在加载更多…</text>
+        </view>
+        <view wx:elif="{{hasMore}}" class="dev-loadmore-btn" hover-class="lg-press" bindtap="loadMore">
+          加载更多
+        </view>
+        <text wx:else class="dev-nomore">没有更多了</text>
+      </view>
+    </block>
+
+    <!-- 空状态 -->
+    <view wx:else class="lg-card">
+      <view class="lg-card-body">
+        <view class="lg-empty-box">
+          <view class="lg-empty-halo">
+            <t-icon name="device" size="52rpx" color="#095f46" />
+          </view>
+          <view class="lg-empty-title">{{emptyTitle}}</view>
+          <view wx:if="{{hasActiveModalFilters || search}}" class="lg-retry-btn" hover-class="lg-press" bindtap="resetAllFilters">
+            清除筛选条件
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 园区选择弹层 -->
+  <view wx:if="{{siteSheetVisible}}" class="lg-sheet-mask" bindtap="closeSiteSheet">
+    <view class="lg-sheet" catchtap="noop">
+      <view class="lg-sheet-header dev-sheet-header">
+        <text class="lg-sheet-title">选择园区</text>
+        <view class="lg-sheet-close" hover-class="lg-press" bindtap="closeSiteSheet">关闭</view>
+      </view>
+      <scroll-view class="lg-sheet-body dev-sheet-body" scroll-y>
+        <view class="dev-site-options">
+          <view
+            wx:for="{{siteOptions}}"
+            wx:key="key"
+            class="dev-site-option {{selectedSiteKey === item.key ? 'is-active' : ''}}"
+            hover-class="lg-press"
+            data-key="{{item.key}}"
+            bindtap="selectSite"
+          >
+            <view class="lg-grow">
+              <view class="dev-site-option-name lg-ellipsis">{{item.name}}</view>
+              <view wx:if="{{item.addressText}}" class="dev-site-option-sub lg-ellipsis">{{item.addressText}}</view>
+            </view>
+            <t-icon wx:if="{{selectedSiteKey === item.key}}" name="check" size="36rpx" color="#095f46" />
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 筛选设备弹层 -->
+  <view wx:if="{{filterSheetVisible}}" class="lg-sheet-mask" bindtap="closeFilterSheet">
+    <view class="lg-sheet" catchtap="noop">
+      <view class="lg-sheet-header dev-sheet-header">
+        <text class="lg-sheet-title">筛选设备</text>
+        <view class="lg-sheet-close" hover-class="lg-press" bindtap="closeFilterSheet">完成</view>
+      </view>
+      <scroll-view class="lg-sheet-body dev-sheet-body" scroll-y>
+        <view class="dev-filter-group">
+          <view class="dev-filter-label">设备类型</view>
+          <view class="dev-chips">
+            <view
+              wx:for="{{typeOptions}}"
+              wx:key="value"
+              class="dev-chip {{selectedTypeKey === item.value ? 'is-active' : ''}}"
+              hover-class="lg-press"
+              data-value="{{item.value}}"
+              bindtap="selectDeviceType"
+            >
+              {{item.label}}
+            </view>
+          </view>
+        </view>
+
+        <view class="dev-filter-group">
+          <view class="dev-filter-label">告警状态</view>
+          <view class="dev-chips">
+            <view
+              class="dev-chip {{!hasAlarm ? 'is-active' : ''}}"
+              hover-class="lg-press"
+              data-value=""
+              bindtap="selectHasAlarm"
+            >
+              全部
+            </view>
+            <view
+              class="dev-chip {{hasAlarm ? 'is-active' : ''}}"
+              hover-class="lg-press"
+              data-value="true"
+              bindtap="selectHasAlarm"
+            >
+              有未处理告警
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="dev-sheet-footer">
+        <button class="lg-btn lg-btn-ghost dev-sheet-reset" hover-class="lg-press" bindtap="resetModalFilters">
+          重置
+        </button>
+        <button class="lg-btn lg-btn-primary lg-grow" hover-class="lg-press" bindtap="closeFilterSheet">
+          确定
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

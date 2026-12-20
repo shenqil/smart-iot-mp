@@ -1,6 +1,7 @@
 import { fetchMyCompanies, resolveActiveCompany } from '../../services/api'
 import { getNavMetrics } from '../../services/layout'
 import {
+  DEVICES_TAB_PAGE,
   HOME_PAGE,
   h5Page,
   isDestination,
@@ -76,6 +77,10 @@ Page({
       }
     } catch {
       // 网络短暂波动时仍进入首页，由首页处理重试
+    }
+    if (target === 'devices') {
+      wx.switchTab({ url: DEVICES_TAB_PAGE })
+      return
     }
     wx.switchTab({
       url: HOME_PAGE,
